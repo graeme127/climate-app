@@ -1,4 +1,5 @@
 import { createClimateClient, iwio } from './indrawebIO.js';
+import { climateImpactStatements } from './climateImpact.js';
 import { createDataOverviewBoxData } from './indrawebWrangle.js';
 
 const demoClient = createClimateClient({ demo: true });
@@ -36,7 +37,7 @@ export async function buildClimateReport(address,{demo=false,client=demo?demoCli
     if(!period || (demo&&horizon!=='near'))throw new RangeError('Invalid climate projection period');
     const list=demo?demoIndicators:indicators;
     const position=demo?{}:indraGridPosition(address.LATITUDE,address.LONGITUDE);
-    if(!position)return {data:list.map(indicator=>({...indicator,available:false,incomplete:true})),partial:true,available:false,outsideCoverage:true,period,periods:indraPeriods};
+    if(!position){ const data=list.map(indicator=>({...indicator,available:false,incomplete:true})); return {data, impactSummaries:scenarioNames.map((_,i)=>climateImpactStatements(data,i,{demo})),partial:true,available:false,outsideCoverage:true,period,periods:indraPeriods}; }
     const past={...position,startYear:1993,endYear:2022};
     const future={...position,years:demo?period.years:indraPeriods.map(p=>p.years).join(',')};
     const fulfilled=response=>response.status==='fulfilled'?response.value:null;
@@ -59,5 +60,5 @@ export async function buildClimateReport(address,{demo=false,client=demo?demoCli
         const incomplete=missing||(!demo&&(result?.historicalPeriod?.count!==30||result?.scenarios?.some(scenario=>scenario?.period.count!==30)));
         return {...indicator,...result,available:Boolean(result),incomplete};
     }));
-    return {data:settled,partial:settled.some(row=>row.incomplete),available:settled.some(row=>row.available),outsideCoverage:false,period,periods:indraPeriods,gridPosition:demo?null:position};
+    return {data:settled,impactSummaries:scenarioNames.map((_,i)=>climateImpactStatements(settled,i,{demo})),partial:settled.some(row=>row.incomplete),available:settled.some(row=>row.available),outsideCoverage:false,period,periods:indraPeriods,gridPosition:demo?null:position};
 }

@@ -1,43 +1,41 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><%- include('partials/head') %></head>
-<body>
+<body class="home-page">
+<% const localPreview = typeof previewOnly !== 'undefined' && previewOnly; %>
 <header><%- include('partials/navbar') %></header>
 <main id="main-content" class="home-main">
     <section class="hero">
         <div class="hero-content">
-            <p class="eyebrow">Explore your local climate</p>
-            <h1>What will your home’s <em>climate</em> be like?</h1>
-            <p class="hero-intro">Understand how temperature, extreme heat, rainfall and other climate conditions could change where you live.</p>
-            <% if (demoMode) { %><p class="notice">This environment is in demonstration mode. Try the sample report below.</p><% } %>
+            <h1>What will your home’s<br> <em>climate be like?</em></h1>
+            <p class="hero-intro">See how climate change could affect where you live, and what it could mean for your home.</p>
+            <% if (demoMode && !localPreview) { %><p class="notice">This environment is in demonstration mode. Try the sample report below.</p><% } %>
             <form class="address-form" action="/data-overview" method="get" id="address-form">
                 <label for="address-search"><%= nationalMode ? 'Enter an Australian street address' : 'Enter an address in NSW' %></label>
                 <div class="search-row">
                     <div class="search-input-wrap">
-                        <input type="search" id="address-search" placeholder="Street address or suburb" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="address-options" aria-describedby="address-status" maxlength="160" autocomplete="off" required <%= demoMode ? 'disabled' : '' %>>
+                        <span class="search-pin" aria-hidden="true"></span>
+                        <input type="search" id="address-search" placeholder="Start typing your street address" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="address-options" aria-describedby="address-status" maxlength="160" autocomplete="off" required <%= demoMode || localPreview ? 'disabled' : '' %>>
                         <ul id="address-options" class="search-options" role="listbox" hidden></ul>
                     </div>
                     <input type="hidden" id="address_id" name="address">
                     <button class="button-primary" id="get-address" type="submit" disabled>Explore my climate <span aria-hidden="true">→</span></button>
                 </div>
-                <p class="search-status" id="address-status" role="status" aria-live="polite"><%= demoMode ? 'Live address search is disabled in demo mode.' : 'Choose an address from the suggested results.' %></p>
+                <p class="search-status" id="address-status" role="status" aria-live="polite"><% if (localPreview) { %>Design preview only. <a href="https://www.myclimate.com.au/">Search a real address on the live site.</a><% } else { %><%= demoMode ? 'Live address search is disabled in demo mode.' : 'Choose an address from the suggested results.' %><% } %></p>
                 <noscript><p>Address search requires JavaScript. You can still open the sample report.</p></noscript>
             </form>
-            <a class="sample-link" href="/data-overview?address=demo">Explore a sample report <span aria-hidden="true">→</span></a>
-        </div>
-        <div class="hero-image" role="img" aria-label="Sunlit clouds in a blue sky">
-            
+            <div class="hero-secondary"><a class="sample-link" href="/data-overview?address=demo">Explore a sample report <span aria-hidden="true">↗</span></a><span class="hero-source">Data from CSIRO and the NSW Government</span></div>
         </div>
     </section>
     <section class="home-indicators" aria-labelledby="indicators-title">
-        <div class="section-heading"><h2 id="indicators-title">Climate starts close to home.</h2><a href="/evidence">How projections work →</a></div>
+        <div class="section-heading"><h2 id="indicators-title">What you’ll learn</h2></div>
         <div class="feature-grid">
-            <article class="feature"><div class="feature-icon heat-icon" aria-hidden="true">°</div><div><h3>Temperature</h3><p>Explore historical annual averages and compare climate projections.</p></div></article>
-            <article class="feature"><div class="feature-icon sun-icon" aria-hidden="true">☀</div><div><h3>Extreme heat</h3><p>See how the number of days reaching 35°C may change.</p></div></article>
-            <article class="feature"><div class="feature-icon" aria-hidden="true">≈</div><div><h3>Rainfall</h3><p>Understand projected rainfall; explore severe fire weather where NSW climate models are available.</p></div></article>
+            <article class="feature feature-heat"><div class="feature-icon heat-icon" aria-hidden="true"><i class="icon-thermometer"></i></div><div><h3>Heat &amp; comfort</h3><p>Could your area get hotter? See how local temperatures and very hot days may change.</p></div></article>
+            <article class="feature feature-rain"><div class="feature-icon rain-icon" aria-hidden="true"><i class="icon-drop"></i></div><div><h3>Rainfall &amp; water</h3><p>See whether your area is projected to become wetter or drier.</p></div></article>
+            <article class="feature feature-fire"><div class="feature-icon fire-icon" aria-hidden="true"><i class="icon-flame"></i></div><div><h3>Bushfire weather</h3><p>Learn about changes in fire weather and check local bushfire maps where available.</p></div></article>
         </div>
-        <p class="coverage-note"><%= nationalMode ? "National address catalogue. Climate data and planning coverage vary by location." : "Currently covering NSW addresses." %> Climate projections describe regional conditions, not the individual risk of a building. <% if (nationalMode) { %><a href="/evidence#address-data">Address data and attribution</a>.<% } %></p>
     </section>
+    <div class="home-bottom"><p><strong><%= nationalMode ? "Australian addresses." : "Currently available for NSW addresses." %></strong> Reports use regional climate science and do not replace a property assessment.</p><a href="/evidence">About our data <span aria-hidden="true">↗</span></a></div>
 </main>
 <footer><%- include('partials/footer') %></footer>
 <script>autocompleteAddress('address-search');</script>

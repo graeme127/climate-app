@@ -4,7 +4,8 @@ function autocompleteAddress(id) {
     const status = document.getElementById('address-status');
     const hidden = document.getElementById('address_id');
     const submit = document.getElementById('get-address');
-    if (!input || !list || !status || !hidden || !submit) return;
+    if (!input || !list || !status || !hidden || !submit || input.disabled) return;
+    const unavailable = 'Address search is temporarily unavailable. Please try again shortly or explore the sample report.';
     let timer, controller, results = [], active = -1, generation = 0;
     const close = () => { list.hidden = true; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); active = -1; };
     const select = item => {
@@ -35,12 +36,14 @@ function autocompleteAddress(id) {
             controller = new AbortController();
             try {
                 const response = await fetch('/api/addresses', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: query }), signal: controller.signal });
+                if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('Unexpected response');
                 const data = await response.json();
                 if (current !== generation) return;
-                if (!response.ok) throw Error(data.error || 'Search is temporarily unavailable.');
-                results = data.results || []; active = -1; if (document.activeElement === input) render();
+                if (!response.ok) { status.textContent = typeof data?.error === 'string' ? data.error : unavailable; return; }
+                if (!Array.isArray(data?.results)) throw new Error('Unexpected response');
+                results = data.results.filter(item => typeof item?.id === 'string' && typeof item?.label === 'string'); active = -1; if (document.activeElement === input) render();
                 status.textContent = results.length ? `${results.length} matching addresses. Choose one.` : 'No matching addresses in the current catalogue. Check your spelling and suburb.';
-            } catch (error) { if (current === generation && error.name !== 'AbortError') status.textContent = error.message || 'Address search is unavailable.'; }
+            } catch (error) { if (current === generation && error.name !== 'AbortError') status.textContent = unavailable; }
         }, 300);
     });
     input.addEventListener('keydown', event => {

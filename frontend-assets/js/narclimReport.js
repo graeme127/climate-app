@@ -92,6 +92,32 @@
         }
         return svg;
     }
+    function impactStatement(row, value) {
+        if (!isValue(value)) return 'No projection is available for this selection.';
+        const change = Number(value.toFixed(1)), amount = Math.abs(change).toFixed(1);
+        const direction = change > 0 ? 'increase' : 'decrease';
+        const little = change === 0;
+        switch (row.key) {
+            case 'temperature':
+                return (little ? 'Annual average temperature is projected to change very little at the displayed precision.' :
+                    `Annual average temperature is projected to be ${amount}°C ${change > 0 ? 'warmer' : 'cooler'}.`) +
+                    (change > 0 ? ' Warmer outdoor conditions may increase cooling needs; indoor heat also depends on shading, insulation and ventilation.' : ' Indoor comfort also depends on the design of your home.');
+            case 'heat':
+                return (little ? 'The number of very hot days is projected to change very little at the displayed precision.' :
+                    `Days reaching 35°C are projected to ${direction} by ${amount} days per year.`) +
+                    (change > 0 ? ' More hot days may increase heat exposure and cooling needs.' : ' Very hot days can affect indoor comfort even if their frequency does not increase.');
+            case 'rainfall':
+                return (little ? 'Annual rainfall is projected to change very little at the displayed precision.' :
+                    `Annual rainfall is projected to ${direction} by ${amount}%.`) +
+                    (change < 0 ? ' Lower rainfall may affect rainwater collection. Annual totals alone cannot establish drought or flood risk.' : ' Annual rainfall totals alone cannot establish drought or flood risk.');
+            case 'fire':
+                return (little ? 'The frequency of severe fire-weather days is projected to change very little at the displayed precision.' :
+                    `Severe fire-weather days are projected to ${direction} by ${amount} days per year.`) +
+                    ' This describes regional weather, not whether this home is bushfire-prone or likely to be damaged.';
+            default:
+                return little ? 'Little change is projected at the displayed precision.' : `The projected change is ${valueText(value)} ${row.units}.`;
+        }
+    }
     function card(row, pathway, horizon) {
         const meta=info[row.key] || {label:row.name,qualifier:'Change from the modelled baseline',tone:'generic',positive:'Projected increase',negative:'Projected decrease'};
         const article=el('article',`nsw-card nsw-card-${meta.tone}`);
@@ -126,6 +152,15 @@
             document.getElementById('nsw-selection-title').textContent=`${horizon.label} change · ${horizon.range}`;
             document.getElementById('nsw-selection-description').textContent=`${path.label} emissions (${path.name}) · Relative to ${report.metadata?.baseline?.start ?? 1990}–${report.metadata?.baseline?.end ?? 2009}`;
             cards.replaceChildren(...report.rows.map(row=>card(row,path.id,horizon.id)));
+            const impactPanel=document.getElementById('nsw-impact-summary'), impactList=document.getElementById('nsw-impact-list');
+            document.getElementById('nsw-impact-period').textContent=`${path.label} emissions · ${horizon.range}, compared with ${report.metadata?.baseline?.start ?? 1990}–${report.metadata?.baseline?.end ?? 2009}`;
+            impactList.replaceChildren(...report.rows.map(row=>{
+                const item=el('li','impact-item');
+                item.dataset.impactKey=row.key;
+                item.append(el('strong','', (info[row.key]?.label || row.name)+'.'),document.createTextNode(' '+impactStatement(row,valueAt(row,path.id,horizon.id))));
+                return item;
+            }));
+            impactPanel.hidden=!report.rows.length;
             const actionList=document.getElementById('nsw-action-list'), actionPanel=document.getElementById('nsw-home-actions');
             const selected=key=>valueAt(report.rows.find(row=>row.key===key) || {},path.id,horizon.id);
             const actions=[];

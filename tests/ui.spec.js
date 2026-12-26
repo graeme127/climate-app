@@ -11,9 +11,11 @@ test('homepage and sample report are navigable and responsive', async ({ page },
     await expect(page.getByText('Central Sydney example',{exact:true})).toBeVisible();
     const temperature = page.locator('[data-indicator=temperature] .nsw-card-number');
     await expect(temperature).toContainText('+1.3');
+    await expect(page.locator('#nsw-impact-list')).toContainText('1.3°C warmer');
     await page.locator('label[for=pathway-high]').click();
     await page.locator('label[for=horizon-late]').click();
     await expect(temperature).toContainText('+3.3');
+    await expect(page.locator('#nsw-impact-list')).toContainText('3.3°C warmer');
     await expect(page.getByRole('heading',{name:'Late century change · 2080–2099'})).toBeVisible();
     await expect(page.locator('#nsw-cards svg[role=img]')).toHaveCount(4);
     await page.locator('#nsw-projections').screenshot({ path: testInfo.outputPath('nsw-outlook.png') });
@@ -43,6 +45,19 @@ test('address suggestions can be selected and are invalidated when edited', asyn
     await expect(page.getByRole('button', { name: 'Explore my climate' })).toBeDisabled();
 });
 
+test('address search handles a non-JSON response and recovers', async ({page})=>{
+    let calls=0;
+    await page.route('**/api/addresses', route=> ++calls===1 ? route.fulfill({status:502,contentType:'text/html',body:'<!doctype html><h1>Bad gateway</h1>'}) : route.fulfill({json:{results:[{id:'GANSW12345',label:'Example Road, NSW'}]}}));
+    await page.goto('/');
+    const input=page.getByRole('combobox');
+    await input.fill('Example');
+    await expect(page.locator('#address-status')).toContainText('temporarily unavailable');
+    await input.fill('Example Road');
+    await expect(page.getByRole('option',{name:'Example Road, NSW'})).toBeVisible();
+    await input.press('ArrowDown'); await input.press('Enter');
+    await expect(page.getByRole('button',{name:'Explore my climate'})).toBeEnabled();
+});
+
 test('NSW projections consent, pathway switching, missing values and layout', async ({ page }) => {
     const { default: ejs } = await import('ejs');
     const panel = await ejs.renderFile('views/data-overview/narclim.ejs', { addressMetadata: { LATITUDE: -33.868, LONGITUDE: 151.208 } });
@@ -58,6 +73,8 @@ test('NSW projections consent, pathway switching, missing values and layout', as
     expect(requested).toBe(0);
     await page.getByRole('button', { name: 'Load NSW projections' }).click();
     await expect(page.locator('.nsw-card-number')).toContainText('-7.0');
+    await expect(page.locator('#nsw-impact-list')).toContainText('rainfall is projected to decrease by 7.0%');
+    await expect(page.locator('#nsw-impact-list')).toContainText('cannot establish drought or flood risk');
     await expect(page.getByText('Consider water resilience')).toBeVisible();
     await expect(page.getByText('Prepare for warmer conditions')).toBeHidden();
     await expect(page.locator('.nsw-chart line[stroke="#b44838"]')).toHaveCount(0); // no line across unavailable mid-period
@@ -67,6 +84,7 @@ test('NSW projections consent, pathway switching, missing values and layout', as
     await page.locator('label[for=pathway-low]').click();
     await page.locator('label[for=horizon-near]').click();
     await expect(page.locator('.nsw-card-number')).toContainText('0.0');
+    await expect(page.locator('#nsw-impact-list')).toContainText('change very little');
     await expect(page.locator('#nsw-home-actions')).toBeHidden();
     await expect(page.locator('label[for=horizon-near]')).toBeVisible();
     await expect(page.getByRole('cell', { name: '0.0 %', exact: true })).toBeVisible();
