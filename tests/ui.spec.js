@@ -110,7 +110,7 @@ test('national report responds to period changes and preserves the chosen pathwa
     const {buildClimateReport}=await import('../backend-functions/climateReport.js');
     const {reportCoverage}=await import('../backend-functions/reportCoverage.js');
     const addressMetadata={id:a.id,label:a.label,LATITUDE:a.lat,LONGITUDE:a.lon,state:a.state,geocodeType:a.geocodeType,addressRelease:a.release,addressSource:'G-NAF Core'};
-    await page.route('https://**',route=>route.abort());
+    await page.route(url=>url.protocol==='https:',route=>route.abort());
     await page.route('**/data-overview?address=GAVIC12345*',async route=>{
         const params=new URL(route.request().url()).searchParams;
         const report=await buildClimateReport(addressMetadata,{client:nationalClimateFixture,horizon:params.get('horizon')||'near'});
@@ -120,6 +120,8 @@ test('national report responds to period changes and preserves the chosen pathwa
     await page.goto('/data-overview?address=GAVIC12345');
     await expect(page.getByRole('heading',{name:'Explore regional climate projections'})).toBeVisible();
     await expect(page.getByRole('heading',{name:'Annual rainfall'})).toBeVisible();
+    await expect(page.locator('.model-comparison:visible')).toHaveCount(3);
+    expect(await page.locator('.indicator-grid').evaluate(el=>el.getBoundingClientRect().top < document.querySelector('.location-section').getBoundingClientRect().top)).toBeTruthy();
     await expect(page.locator('#nsw-projections')).toHaveCount(0);
     await page.locator('label[for=btn-rcp85]').click();
     await expect(page.getByRole('link',{name:/2070s/})).toHaveAttribute('href',/scenario=rcp85/);

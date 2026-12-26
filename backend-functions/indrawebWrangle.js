@@ -29,6 +29,21 @@ export function summariseProjection(payload) {
     return { mean: mean(modelMeans), min: Math.min(...modelMeans), max: Math.max(...modelMeans), modelCount: models.length, series, period: period(series) };
 }
 
+// The two scenarios share a scale within an indicator. Geometry is relative
+// to the observed mean and is calculated from unrounded source values.
+export function modelChangeGeometry(past, scenarios) {
+    const valid=scenarios.filter(s=>s&&[s.mean,s.min,s.max].every(Number.isFinite));
+    if(!Number.isFinite(past)||!valid.length)return scenarios.map(()=>null);
+    const low=Math.min(0,...valid.map(s=>s.min-past));
+    const high=Math.max(0,...valid.map(s=>s.max-past));
+    const span=high-low;
+    const x=value=>span===0?150:15+270*(value-low)/span;
+    return scenarios.map(s=>valid.includes(s)?{
+        observed:x(0),mean:x(s.mean-past),min:x(s.min-past),max:x(s.max-past),
+        change:signed(s.mean-past),lowChange:signed(s.min-past),highChange:signed(s.max-past)
+    }:null);
+}
+
 export function createDataOverviewBoxData(name, units, observations, projections) {
     const historical = annualSeries(observations?.data);
     const past = mean(historical.map(row => row.value));
@@ -38,7 +53,7 @@ export function createDataOverviewBoxData(name, units, observations, projections
     return { name, units, past: format(past), historicalPeriod: period(historical),
         future45: format(scenarios[0]?.mean), future85: format(scenarios[1]?.mean),
         change45: signed(deltas[0]), change85: signed(deltas[1]),
-        scenarios, data: [historical, scenarios[0]?.series || [], scenarios[1]?.series || []] };
+        scenarios, modelChange: modelChangeGeometry(past, scenarios), data: [historical, scenarios[0]?.series || [], scenarios[1]?.series || []] };
 }
 
 export const iww = {

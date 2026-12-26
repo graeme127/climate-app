@@ -23,7 +23,7 @@ Test chart axes, scenario changes, period selection, signed units, zero values, 
 
 ## National release runbook (2026-12)
 
-1. Obtain the active **G-NAF Core PSV**, not the retired file or the separate relational G-NAF distribution, directly from [Geoscape](https://geoscape.com.au/data/g-naf-core/). Confirm use and attribution requirements, intended audience, release identifier and official state/territory totals. Latest releases are listed on [data.gov.au](https://data.gov.au/data/dataset/geocoded-national-address-file-g-naf). The data are not mail-delivery verification. No real national file is included in this repository.
+1. Obtain the active **G-NAF Core PSV**, not the retired file or the separate relational G-NAF distribution, directly from [Geoscape](https://geoscape.com.au/request-g-naf-core/). Confirm use and attribution requirements, intended audience, release identifier and official state/territory totals. Latest releases are listed on [data.gov.au](https://data.gov.au/data/dataset/geocoded-national-address-file-g-naf). The data are not mail-delivery verification. No real national file is included in this repository.
 2. Preflight the uncompressed PSV in a suitable staging environment:
    ```sh
    node scripts/import-gnaf-core.js /data/GNAF_CORE.psv 2026-11
