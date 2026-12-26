@@ -46,7 +46,7 @@ test('address suggestions can be selected and are invalidated when edited', asyn
 test('NSW projections consent, pathway switching, missing values and layout', async ({ page }) => {
     const { default: ejs } = await import('ejs');
     const panel = await ejs.renderFile('views/data-overview/narclim.ejs', { addressMetadata: { LATITUDE: -33.868, LONGITUDE: 151.208 } });
-    await page.route('**/nsw-projections-test', route => route.fulfill({ contentType: 'text/html', body: `<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/styles.min.css"><script src="/frontend-functions.min.js"></script></head><body><main class="report-main">${panel}</main></body></html>` }));
+    await page.route('**/nsw-projections-test', route => route.fulfill({ contentType: 'text/html', body: `<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/styles.min.css"><script src="/frontend-functions.min.js"></script></head><body><main class="report-main">${panel}</main></body></html>` }));
     let requested = 0;
     await page.route('**/api/narclim', route => {
         requested++;
@@ -78,7 +78,7 @@ test('NSW projections consent, pathway switching, missing values and layout', as
 test('local planning context distinguishes mapped designation, no match and unavailable', async ({ page }, testInfo) => {
     const { default: ejs } = await import('ejs');
     const panel = await ejs.renderFile('views/data-overview/planning-context.ejs', { demo: false, addressMetadata: {LATITUDE:-33.72,LONGITUDE:150.3} });
-    await page.route('**/planning-test', route => route.fulfill({contentType:'text/html',body:`<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/styles.min.css"><script src="/frontend-functions.min.js"></script></head><body><main class="report-main">${panel}</main></body></html>`}));
+    await page.route('**/planning-test', route => route.fulfill({contentType:'text/html',body:`<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/styles.min.css"><script src="/frontend-functions.min.js"></script></head><body><main class="report-main">${panel}</main></body></html>`}));
     let requests=0;
     await page.route('**/api/planning-context', route => {
         requests++;
