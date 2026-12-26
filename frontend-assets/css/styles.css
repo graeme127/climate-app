@@ -71,3 +71,23 @@ header{background:#fff;border-bottom:1px solid var(--line)}.site-nav{max-width:1
 @media(max-width:790px){.nsw-heading{align-items:flex-start;flex-direction:column;gap:17px}.nsw-heading .button-primary{width:100%}.nsw-controls{grid-template-columns:1fr;gap:16px}.nsw-dashboard-intro{grid-template-columns:1fr;gap:7px}.nsw-chart-guide{text-align:left}.nsw-card{padding:18px 14px 0}.nsw-card-number{font-size:2.6rem}}
 @media(max-width:550px){.nsw-projections{border-radius:17px;margin:20px 0}.nsw-heading{padding:20px 16px}.nsw-heading h2{font-size:2.12rem}.nsw-meta{gap:5px 10px;font-size:.73rem}.nsw-meta span+span::before{margin-right:7px}.nsw-card-grid{grid-template-columns:1fr;gap:11px}#nsw-results{padding:16px 12px}.nsw-card-number{font-size:2.45rem}.nsw-chart{max-height:180px}.nsw-dashboard-intro{margin:20px 0 12px}.nsw-table table{min-width:490px}.nsw-options label{font-size:.77rem}.nsw-options label small{font-size:.65rem}}
 @media print{#nsw-load,#nsw-privacy,.nsw-controls,.nsw-chart-guide{display:none!important}.nsw-projections{box-shadow:none;overflow:visible;break-inside:auto}.nsw-heading{background:white!important;color:var(--ink);padding:12px}.nsw-heading .eyebrow,.nsw-heading p:not(.eyebrow),.nsw-meta{color:var(--muted)}.nsw-card{box-shadow:none;break-inside:avoid;padding:13px 14px 0}.nsw-card-grid{grid-template-columns:1fr 1fr;gap:8px}.nsw-card-number{font-size:24pt}.nsw-dashboard-intro{margin:8px 0}.nsw-source{break-inside:avoid}.nsw-projections details>p{display:block!important}}
+
+/* Practical home context: planning designations are intentionally not risk scores. */
+.nsw-home-actions{margin-top:22px;border-top:1px solid var(--outlook-line);padding-top:19px}
+.nsw-home-actions h3{font-size:1.22rem;margin-bottom:5px}.nsw-home-actions>p{font-size:.82rem}
+.nsw-action-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-top:12px}
+.nsw-action{padding:15px;border:1px solid var(--outlook-line);border-radius:12px;background:#fff;font-size:.85rem;line-height:1.45}
+.nsw-action strong{color:var(--ink);font-size:.98rem}.nsw-action p{margin:7px 0 9px}.nsw-action a{font-weight:650;overflow-wrap:anywhere}
+.planning-context{border:1px solid var(--line);background:white;border-radius:22px;margin:24px 0;padding:clamp(17px,3vw,28px)}
+.planning-heading h2{font-size:clamp(1.55rem,3vw,2.05rem)}.planning-heading p{font-size:.9rem;line-height:1.5;margin-top:7px;max-width:800px}
+.planning-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:20px}
+.planning-card{display:flex;flex-direction:column;align-items:flex-start;gap:12px;border:1px solid var(--line);border-radius:15px;padding:18px;font-size:.85rem;min-width:0}
+.planning-card-title{display:flex;align-items:center;gap:11px}.planning-card-title .feature-icon{font-size:25px}.planning-card-title h3{font-size:1.12rem;margin-bottom:4px}.planning-card-title p{font-size:.76rem}
+.planning-result{background:#f3f6f5;border:1px solid #e3e9e6;padding:13px 14px;border-radius:10px;width:100%;line-height:1.45;min-height:100px}
+.planning-result strong{display:block;font-size:.99rem;margin-bottom:5px;color:var(--ink)}.planning-result[data-state=mapped]{background:#fff6e5;border-color:#eddab4}.planning-result[data-state=mapped] strong{color:#80561e}
+.planning-result ul{padding-left:19px;margin:10px 0 0;font-size:.81rem}.planning-result li+li{margin-top:5px}.planning-accessed{font-size:.74rem;margin-top:9px}
+.planning-card .button-secondary{white-space:normal;text-align:center;font-size:.84rem;min-height:40px;padding:8px 13px}.planning-card a{font-weight:650;margin-top:auto}.planning-card .planning-privacy{font-size:.74rem;margin-top:-5px}
+.planning-next{border-top:1px solid var(--line);margin-top:20px;padding-top:18px;display:flex;align-items:center;justify-content:space-between;gap:15px}.planning-next h3{font-size:1.08rem;margin-bottom:5px}.planning-next p{font-size:.84rem}.planning-next a{font-size:.83rem;white-space:normal;text-align:center;flex:none}
+.planning-source{font-size:.8rem;color:var(--muted);margin-top:16px}.planning-source summary{font-weight:650;color:var(--teal-deep);cursor:pointer}.planning-source p{margin-top:8px}
+@media(max-width:720px){.planning-grid{grid-template-columns:1fr}.planning-next{align-items:flex-start;flex-direction:column}.planning-card{padding:15px}}
+@media print{.planning-context{box-shadow:none;break-inside:avoid}.planning-context button,.planning-privacy{display:none!important}.planning-grid{grid-template-columns:1fr 1fr}.nsw-action{break-inside:avoid}}

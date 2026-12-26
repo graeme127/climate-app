@@ -21,6 +21,11 @@ test('HTTP routes render home, sample report, errors and guard secret endpoint',
         const invalid = await fetch(`${base}/api/narclim`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({lat:-45,lon:151}) });
         assert.equal(invalid.status, process.env.USETESTDATA === 'true' ? 503 : 400);
         assert.equal(invalid.headers.get('cache-control'), 'private, no-store');
+        const planning = await fetch(`${base}/api/planning-context`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lat:'invalid',lon:150})});
+        assert.equal(planning.status, process.env.USETESTDATA === 'true' ? 503 : 400);
+        assert.equal(planning.headers.get('cache-control'),'private, no-store');
+        assert.match(html, /Local property checks/);
+        assert.doesNotMatch(html, /id="planning-load"/);
         assert.equal((await fetch(`${base}/politics`)).status, 200);
         assert.equal((await fetch(`${base}/api/addresses`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: '{"q":"a"}' })).status, 400);
     } finally { await new Promise(resolve => server.close(resolve)); }

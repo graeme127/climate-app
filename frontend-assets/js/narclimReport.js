@@ -126,6 +126,17 @@
             document.getElementById('nsw-selection-title').textContent=`${horizon.label} change · ${horizon.range}`;
             document.getElementById('nsw-selection-description').textContent=`${path.label} emissions (${path.name}) · Relative to ${report.metadata?.baseline?.start ?? 1990}–${report.metadata?.baseline?.end ?? 2009}`;
             cards.replaceChildren(...report.rows.map(row=>card(row,path.id,horizon.id)));
+            const actionList=document.getElementById('nsw-action-list'), actionPanel=document.getElementById('nsw-home-actions');
+            const selected=key=>valueAt(report.rows.find(row=>row.key===key) || {},path.id,horizon.id);
+            const actions=[];
+            const heat=selected('heat'),temp=selected('temperature'),rain=selected('rainfall');
+            if((isValue(heat)&&heat>=.05)||(isValue(temp)&&temp>=.05)) actions.push({title:'Prepare for warmer conditions',message:'Explore shading, insulation, glazing and ventilation appropriate to your building and local climate.',link:'https://www.yourhome.gov.au/passive-design/introduction',label:'YourHome passive design guide'});
+            if(isValue(rain)&&rain<=-.05) actions.push({title:'Consider water resilience',message:'Review water efficiency and whether rainwater storage suits local rainfall, roof area and water needs. Annual rainfall alone does not measure drought or flood risk.',link:'https://www.yourhome.gov.au/water/rainwater',label:'YourHome rainwater guide'});
+            actionList.replaceChildren(...actions.map(action=>{
+                const item=el('div','nsw-action');const link=el('a','',action.label);link.href=action.link;
+                item.append(el('strong','',action.title),el('p','',action.message),link);return item;
+            }));
+            actionPanel.hidden=!actions.length;
             body.replaceChildren();
             for(const row of report.rows){
                 const tr=el('tr'); const th=el('th','',row.name); th.scope='row'; tr.append(th);

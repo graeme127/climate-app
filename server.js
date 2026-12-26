@@ -5,6 +5,7 @@ import path from 'node:path';
 import { route as index } from './routes/index.js';
 import { dataOverview } from './routes/data-overview.js';
 import { narclim } from './routes/narclim.js';
+import { planningContext } from './routes/planning-context.js';
 import { about } from './routes/about.js';
 import { route as evidence } from './routes/evidence.js';
 import { route as addressSearch } from './routes/address-search.js';
@@ -32,6 +33,7 @@ export function createApp() {
     app.get('/other-page', (_req, res) => res.redirect(302, '/about'));
     app.use('/api/addresses', addressSearch);
     app.use('/api/narclim', narclim);
+    app.use('/api/planning-context', planningContext);
     app.use('/meilikey', meilisearchKey);
     app.use('/getvotecounts', voteCountJson);
     app.use('/climatekeymessages', climateKeyMessages);

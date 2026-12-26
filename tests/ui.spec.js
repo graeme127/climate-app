@@ -58,6 +58,8 @@ test('NSW projections consent, pathway switching, missing values and layout', as
     expect(requested).toBe(0);
     await page.getByRole('button', { name: 'Load NSW projections' }).click();
     await expect(page.locator('.nsw-card-number')).toContainText('-7.0');
+    await expect(page.getByText('Consider water resilience')).toBeVisible();
+    await expect(page.getByText('Prepare for warmer conditions')).toBeHidden();
     await expect(page.locator('.nsw-chart line[stroke="#b44838"]')).toHaveCount(0); // no line across unavailable mid-period
     await page.getByText('View exact values by pathway and period').click();
     await expect(page.getByRole('cell', { name: '-7.0 %' })).toBeVisible();
@@ -65,9 +67,39 @@ test('NSW projections consent, pathway switching, missing values and layout', as
     await page.locator('label[for=pathway-low]').click();
     await page.locator('label[for=horizon-near]').click();
     await expect(page.locator('.nsw-card-number')).toContainText('0.0');
+    await expect(page.locator('#nsw-home-actions')).toBeHidden();
     await expect(page.locator('label[for=horizon-near]')).toBeVisible();
     await expect(page.getByRole('cell', { name: '0.0 %', exact: true })).toBeVisible();
     await expect(page.getByRole('cell', { name: '-4.3 %' })).toBeVisible();
     expect(requested).toBe(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBeTruthy();
+});
+
+test('local planning context distinguishes mapped designation, no match and unavailable', async ({ page }, testInfo) => {
+    const { default: ejs } = await import('ejs');
+    const panel = await ejs.renderFile('views/data-overview/planning-context.ejs', { demo: false, addressMetadata: {LATITUDE:-33.72,LONGITUDE:150.3} });
+    await page.route('**/planning-test', route => route.fulfill({contentType:'text/html',body:`<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/styles.min.css"><script src="/frontend-functions.min.js"></script></head><body><main class="report-main">${panel}</main></body></html>`}));
+    let requests=0;
+    await page.route('**/api/planning-context', route => {
+        requests++;
+        expect(route.request().postDataJSON()).toEqual({lat:-33.72,lon:150.3});
+        return requests === 1 ? route.fulfill({json:{status:'mapped',matches:[{category:'Vegetation Category 1',updated:'2025-05-14'}],accessed:'2026-12-26'}}) :
+            requests === 2 ? route.fulfill({json:{status:'no-match',matches:[],accessed:'2026-12-26'}}) : route.fulfill({status:503,json:{status:'unavailable'}});
+    });
+    await page.goto('/planning-test');
+    await expect(page.getByText('Not checked yet')).toBeVisible();
+    expect(requests).toBe(0);
+    await page.getByRole('button',{name:'Check bushfire designation'}).click();
+    await expect(page.getByText('Mapped designation at this point')).toBeVisible();
+    await expect(page.getByText('Vegetation Category 1')).toBeVisible();
+    await expect(page.getByText('Check with your local council')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBeTruthy();
+    await page.locator('#planning-context').screenshot({path:testInfo.outputPath('planning-context.png')});
+    await page.getByRole('button',{name:'Check again'}).click();
+    await expect(page.getByText('No mapped intersection returned')).toBeVisible();
+    await expect(page.locator('#planning-description')).toContainText('This does not establish that the property is outside a designation or safe from bushfire.');
+    await expect(page.getByText('Vegetation Category 1')).toBeHidden();
+    await page.getByRole('button',{name:'Check again'}).click();
+    await expect(page.getByText('Map check unavailable')).toBeVisible();
+    expect(requests).toBe(3);
 });

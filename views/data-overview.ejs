@@ -12,6 +12,7 @@
     <% if (partial) { %><div class="notice"><strong><%= available ? 'Some earlier climate data are unavailable.' : 'Earlier climate records are currently unavailable.' %></strong> <%= available ? 'Available results are shown below. Missing observations or projections are never treated as zero.' : 'You can still request the independent NSW projections below.' %></div><% } %>
     <% if (!demo) { %><div class="location-section"><div id="location-map" data-lat="<%= addressMetadata.LATITUDE %>" data-lon="<%= addressMetadata.LONGITUDE %>" aria-label="Location map"></div><div><h2>About this location</h2><p>The address identifies a location used to query climate model data. It does not imply that the model resolves conditions at the building scale.</p><p>Use the map to confirm the selected location.</p></div></div><% } %>
     <%- include('data-overview/narclim') %>
+    <%- include('data-overview/planning-context') %>
     <section class="scenario-panel" aria-labelledby="scenario-title">
         <div><h2 id="scenario-title">Compare earlier emissions projections</h2><p>These are alternative model pathways, not predictions of which future will occur.</p></div>
         <fieldset id="emission-selector" class="scenario-selector"><legend class="sr-only">Select emissions scenario</legend>
