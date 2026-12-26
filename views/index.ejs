@@ -12,7 +12,7 @@
 <main id="main-content" class="home-main sky-main">
     <section class="sky-hero" aria-labelledby="home-heading">
         <a href="/" class="sky-wordmark" aria-label="MyClimate home">myclimate</a>
-        <% if (demoMode && !localPreview) { %><p class="sky-notice">Live address search is unavailable in this environment. Try the sample report.</p><% } %>
+        <% if (demoMode && !localPreview) { %><p class="sky-notice">Live address search is unavailable in this environment. You can still <a href="/data-overview?address=demo">view example data</a>.</p><% } %>
         <form class="address-form sky-search" action="/data-overview" method="get" id="address-form">
             <label for="address-search"><%= nationalMode ? 'Enter an Australian street address' : 'Enter an address in NSW' %></label>
             <div class="search-row">
@@ -25,9 +25,8 @@
                 <button class="button-primary" id="get-address" type="submit" disabled>Explore my climate</button>
             </div>
             <p class="search-status" id="address-status" role="status" aria-live="polite"><% if (localPreview) { %>Design preview only. <a href="https://www.myclimate.com.au/">Search a real address on the live site.</a><% } else { %><%= demoMode ? 'Live address search is disabled in demo mode.' : 'Choose an address from the suggested results.' %><% } %></p>
-            <noscript><p>Address search requires JavaScript. You can still open the sample report.</p></noscript>
+            <noscript><p>Address search requires JavaScript. Enable JavaScript to find your home.</p></noscript>
         </form>
-        <a class="sky-sample" href="/data-overview?address=demo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Explore a sample report <span aria-hidden="true">→</span></a>
         <h1 id="home-heading">Climate projections for your home</h1>
     </section>
     <section class="sky-features" aria-label="What you’ll learn">

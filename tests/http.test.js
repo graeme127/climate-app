@@ -11,7 +11,7 @@ test('HTTP routes render home, sample report, errors and guard secret endpoint',
     try {
         await new Promise((resolve, reject) => { server.on('listening', resolve); server.on('error', reject); });
         const base = `http://127.0.0.1:${server.address().port}`;
-        const home = await fetch(base); assert.equal(home.status, 200); assert.match(await home.text(), /Explore a sample report/);
+        const home = await fetch(base); assert.equal(home.status, 200); const homeHtml = await home.text(); assert.match(homeHtml, /Climate projections for your home/); assert.doesNotMatch(homeHtml, /class="sky-sample"/);
         const demo = await fetch(`${base}/data-overview?address=demo`); assert.equal(demo.status, 200); const html = await demo.text();
         assert.match(html, /Sample data only/); assert.match(html, /2016–2045/); assert.match(html, /Fire weather days/); assert.match(html, /Model means/); assert.doesNotMatch(html, /2050 projection/);
         assert.equal((await fetch(`${base}/data-overview`)).status, 400);
