@@ -103,3 +103,32 @@ test('local planning context distinguishes mapped designation, no match and unav
     await expect(page.getByText('Map check unavailable')).toBeVisible();
     expect(requests).toBe(3);
 });
+
+test('national report responds to period changes and preserves the chosen pathway', async ({page},testInfo)=>{
+    const {default:ejs}=await import('ejs');
+    const {nationalClimateFixture,nationalAddressFixture:a}=await import('./national-fixture.js');
+    const {buildClimateReport}=await import('../backend-functions/climateReport.js');
+    const {reportCoverage}=await import('../backend-functions/reportCoverage.js');
+    const addressMetadata={id:a.id,label:a.label,LATITUDE:a.lat,LONGITUDE:a.lon,state:a.state,geocodeType:a.geocodeType,addressRelease:a.release,addressSource:'G-NAF Core'};
+    await page.route('https://**',route=>route.abort());
+    await page.route('**/data-overview?address=GAVIC12345*',async route=>{
+        const params=new URL(route.request().url()).searchParams;
+        const report=await buildClimateReport(addressMetadata,{client:nationalClimateFixture,horizon:params.get('horizon')||'near'});
+        const body=await ejs.renderFile('views/data-overview.ejs',{addressMetadata,...report,demo:false,selectedScenario:params.get('scenario')||'rcp45',mpData:null,coverage:reportCoverage(addressMetadata),narclimExample:null});
+        return route.fulfill({contentType:'text/html; charset=utf-8',body});
+    });
+    await page.goto('/data-overview?address=GAVIC12345');
+    await expect(page.getByRole('heading',{name:'Explore regional climate projections'})).toBeVisible();
+    await expect(page.getByRole('heading',{name:'Annual rainfall'})).toBeVisible();
+    await expect(page.locator('#nsw-projections')).toHaveCount(0);
+    await page.locator('label[for=btn-rcp85]').click();
+    await expect(page.getByRole('link',{name:/2070s/})).toHaveAttribute('href',/scenario=rcp85/);
+    await page.getByRole('link',{name:/2070s/}).click();
+    await expect(page.locator('#btn-rcp85')).toBeChecked();
+    await expect(page.getByRole('link',{name:/2070s/})).toHaveAttribute('aria-current','true');
+    await expect(page.getByText('Projected mean · RCP 8.5').first()).toBeVisible();
+    await expect(page.getByText('Projected mean · RCP 4.5').first()).toBeHidden();
+    await expect(page.locator('[data-scenario=rcp85] .metric-period').first()).toContainText('2056–2085 · 30 years');
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBeTruthy();
+    await page.screenshot({path:testInfo.outputPath('national-outlook.png'),fullPage:true});
+});

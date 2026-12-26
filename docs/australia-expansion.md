@@ -1,6 +1,6 @@
 # Design for Australia-wide coverage
 
-The current address catalogue and NARCliM2.0 integration are intentionally NSW-focused. Nationwide support is the next phase; no existing report should claim national or property-scale coverage.
+The existing deployed catalogue remains NSW-focused. A release-specific national G-NAF Core ingestion and exact lookup path is now implemented, with location-specific report routing. National activation is deliberately gated until the full catalogue and live climate provider are validated. NARCliM2.0 4 km and NSW RFS planning information remain geographically restricted.
 
 ## Reusable report visualisation
 
@@ -20,3 +20,26 @@ The current address catalogue and NARCliM2.0 integration are intentionally NSW-f
 ## Visual QA
 
 Test chart axes, scenario changes, period selection, signed units, zero values, partial responses, absent series and mobile layout. Ensure print reports retain the chosen period and pathway. Explicit data tables remain accessible. The saved central Sydney model snapshot is clearly labelled and never attached to a user's actual address.
+
+## National release runbook (2026-12)
+
+1. Obtain the active **G-NAF Core PSV**, not the retired file or the separate relational G-NAF distribution, directly from [Geoscape](https://geoscape.com.au/data/g-naf-core/). Confirm use and attribution requirements, intended audience, release identifier and official state/territory totals. Latest releases are listed on [data.gov.au](https://data.gov.au/data/dataset/geocoded-national-address-file-g-naf). The data are not mail-delivery verification. No real national file is included in this repository.
+2. Preflight the uncompressed PSV in a suitable staging environment:
+   ```sh
+   node scripts/import-gnaf-core.js /data/GNAF_CORE.psv 2026-11
+   ```
+   This scans documented required fields, records total and rejected rows and counts by jurisdiction. The 10-million-row threshold, all eight main jurisdictions and maximum 0.1% rejected are sanity checks only. Compare output counts with the release metadata; investigate any discrepancy, geocode quality, duplicate IDs or unsupported territory. Do not treat the preflight as independent completeness certification.
+3. Size a **separate staging Meilisearch instance** for the full catalogue (15 million-plus addresses); provision disk, memory, backup and monitoring, load test it without impacting the working NSW service. Set a scoped staging indexing credential in `MEILI_IMPORT_KEY` and endpoint in `MEILI_IMPORT_HOST`; never commit credentials.
+   ```sh
+   node scripts/import-gnaf-core.js /data/GNAF_CORE.psv 2026-11 --apply addresses_au_202611
+   ```
+   The importer creates a fresh release-specific index, waits for each task, validates count and exact lookup in every represented jurisdiction. It never replaces the existing NSW index or changes the app's configuration. If an import fails, inspect tasks and use a new suffixed release-specific staging index after correcting the problem.
+4. In staging set `SEARCH_HOST`, a search-only `SEARCHKEY` scoped to the new index, and `NATIONAL_ADDRESS_INDEX=addresses_au_202611`. Confirm autocomplete and exact selected ID/geocode with several public institutional addresses in each state/territory, including coastal, rural, unit and remote examples; check ACT/NSW-specific panels, missing result behavior, address attribution, endpoint access controls and latency. Confirm the climate payload has the expected variables, model identities, scenarios, years and units for each location; compare selected means with independent official data where compatible. Test `USETESTDATA=false` with existing authorized Indra key, not a demo fixture. Test NSW with flag switched off before and after deployment.
+5. Observe quota, uptime, memory and query latency. Indra is currently an evaluation API with 1,000 requests/day per key: at six requests per uncached cell, the theoretical ceiling is only ~166 newly queried cells/day before other calls. The 24-hour **in-process bounded** cache reduces repeat use, not a national scale solution. Confirm appropriate production access with CSIRO; no new key or large download has been requested.
+6. Deploy code to staging first. On successful smoke tests, configure the verified index and validated key in production, retaining the old environment settings and NSW index for rollback. To rollback: remove `NATIONAL_ADDRESS_INDEX`, restore NSW search host/key if changed, restart the previous known-good release, and smoke test. Never advertise nationwide data before real end-to-end validation.
+
+## Climate providers
+
+**Bridge option (implemented):** [Indra API user guide](https://dev.indraweb.io/user-guide.html) and [Swagger](https://dev.indraweb.io/swagger.html). The CMIP5 source covers a documented Australian 0.05° grid, with most data limited to land. It supplies annual mean temperature (tavg, mean of daily minimum and maximum), total annual precipitation, and maximum-temperature days >=35°C, with RCP4.5/RCP8.5 and three selectable 30-year periods. The documented grid is used to quantise location requests. FFDI was retired August 2026; it is not requested for live reports. The 4 km NSW/ACT NARCliM2.0 projections use their own CMIP6 scenarios, time periods and baselines and must not be merged with Indra into a common score. The scripts and tests exercise the documented API contract; the national service has not yet been authenticated or smoke tested.
+
+**Preferred future national research-grade source:** [CSIRO QDC-CMIP6](https://data-cbr.csiro.au/thredds/catalog/catch_all/qdc-cmip6/catalog.html), quantile-delta-corrected national climate projections on the approximately 5 km AGCD grid, nine CMIP6 models and four SSP pathways. Build offline regional summaries for aligned 30-year baselines and future periods from daily tasmin/tasmax/pr, using explicit masks, units, calendars, model coverage and provenance. Precompute temperature, annual precipitation and hot-day climatologies, plus individual model means or sufficient statistics for ensemble summaries. Calculate paired daily mean temperature only when both temperatures exist; never derive future fire weather from temperature and precipitation alone. The THREDDS archive consists of large model-specific annual files; bringing it all into a production web server would be inappropriate. Use research compute or a suitable data service for a documented subset, validate against original cells and publish compact, versioned aggregate grids. Verify exact source citation, licence, storage, processing budget and operational sustainability before production use.

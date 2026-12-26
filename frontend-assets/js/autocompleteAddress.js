@@ -39,7 +39,7 @@ function autocompleteAddress(id) {
                 if (current !== generation) return;
                 if (!response.ok) throw Error(data.error || 'Search is temporarily unavailable.');
                 results = data.results || []; active = -1; if (document.activeElement === input) render();
-                status.textContent = results.length ? `${results.length} matching addresses. Choose one.` : 'No matching NSW addresses. Check your spelling and suburb.';
+                status.textContent = results.length ? `${results.length} matching addresses. Choose one.` : 'No matching addresses in the current catalogue. Check your spelling and suburb.';
             } catch (error) { if (current === generation && error.name !== 'AbortError') status.textContent = error.message || 'Address search is unavailable.'; }
         }, 300);
     });

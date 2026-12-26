@@ -9,7 +9,7 @@ route.post('/', express.json({ limit: '2kb' }), async (req, res) => {
     if (process.env.USETESTDATA === 'true') return res.status(503).json({ error: 'Address search is unavailable in demo mode. Try the sample report.' });
     const query = req.body?.q;
     if (typeof query !== 'string' || query.trim().length < 3 || query.length > 160) return res.status(400).json({ error: 'Enter at least three characters.' });
-    const cacheKey = query.trim().toLowerCase();
+    const cacheKey = (process.env.NATIONAL_ADDRESS_INDEX || 'addresses2') + ':' + query.trim().toLowerCase();
     const existing = cache.get(cacheKey);
     if (existing?.expires > Date.now()) return res.json({ results: existing.results });
     if (active >= limit) return res.status(429).json({ error: 'Address search is busy. Try again shortly.' });

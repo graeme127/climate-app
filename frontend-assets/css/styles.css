@@ -91,3 +91,14 @@ header{background:#fff;border-bottom:1px solid var(--line)}.site-nav{max-width:1
 .planning-source{font-size:.8rem;color:var(--muted);margin-top:16px}.planning-source summary{font-weight:650;color:var(--teal-deep);cursor:pointer}.planning-source p{margin-top:8px}
 @media(max-width:720px){.planning-grid{grid-template-columns:1fr}.planning-next{align-items:flex-start;flex-direction:column}.planning-card{padding:15px}}
 @media print{.planning-context{box-shadow:none;break-inside:avoid}.planning-context button,.planning-privacy{display:none!important}.planning-grid{grid-template-columns:1fr 1fr}.nsw-action{break-inside:avoid}}
+/* Separable national Indra CMIP5 outlook: period and pathway, no extra live
+   requests when the same regional grid cell has been cached. */
+.regional-outlook{scroll-margin-top:18px}
+.regional-period{display:flex;align-items:center;justify-content:space-between;gap:18px;border:1px solid var(--line);background:white;border-radius:16px;padding:16px 20px}
+.regional-period h3{font-size:1rem;margin-bottom:4px}.regional-period p{font-size:.83rem}
+.regional-period-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#eef4f0;padding:4px;border-radius:11px;min-width:300px}
+.regional-period-options a{display:grid;text-align:center;gap:4px;padding:8px 10px;border:1px solid transparent;border-radius:8px;text-decoration:none;color:var(--muted);font-size:.84rem;white-space:nowrap;line-height:1.25}
+.regional-period-options a[aria-current=true]{border-color:#abcabe;background:white;box-shadow:0 2px 5px #123d3510;color:var(--ink)}
+.regional-period-options a small{font-size:.72rem;font-weight:500}
+@media(max-width:720px){.regional-period{align-items:stretch;flex-direction:column;padding:15px;gap:10px}.regional-period-options{min-width:0}.regional-period-options a{padding:9px 4px}}
+@media print{.regional-period-options{display:none}.regional-period{border:none;padding:5px 0}}

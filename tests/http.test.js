@@ -30,3 +30,46 @@ test('HTTP routes render home, sample report, errors and guard secret endpoint',
         assert.equal((await fetch(`${base}/api/addresses`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: '{"q":"a"}' })).status, 400);
     } finally { await new Promise(resolve => server.close(resolve)); }
 });
+
+test('national mode routes the exact address, horizon and pathway without NSW-only layers', {skip: !appModule && !process.env.CI ? 'Application dependencies not installed' : false}, async()=>{
+    const {createServer}=await import('node:http');
+    const {nationalAddressFixture,nationalClimateFixture}=await import('./national-fixture.js');
+    const fixtureServer=createServer((req,res)=>{
+        assert.equal(req.url,'/indexes/addresses_au_202611/search');
+        let body='';
+        req.on('data',chunk=>{body+=chunk;});
+        req.on('end',()=>{
+            const query=JSON.parse(body);
+            res.setHeader('Content-Type','application/json');
+            res.end(JSON.stringify({hits:query.filter==='id = "GAVIC12345"'||query.q==='Melbourne'?[nationalAddressFixture]:[]}));
+        });
+    }).listen(0,'127.0.0.1');
+    await new Promise(resolve=>fixtureServer.once('listening',resolve));
+    const settings={NATIONAL_ADDRESS_INDEX:'addresses_au_202611',SEARCHKEY:'fixture-only',SEARCH_HOST:`http://127.0.0.1:${fixtureServer.address().port}`,USETESTDATA:'false'};
+    const previous=Object.fromEntries(Object.keys(settings).map(k=>[k,process.env[k]]));
+    Object.assign(process.env,settings);
+    const server=appModule.createApp({climateClient:nationalClimateFixture}).listen(0,'127.0.0.1');
+    try {
+        await new Promise((resolve,reject)=>{server.once('listening',resolve);server.once('error',reject);});
+        const base=`http://127.0.0.1:${server.address().port}`;
+        assert.match(await (await fetch(base)).text(),/Enter an Australian street address/);
+        const search=await fetch(base+'/api/addresses',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:'Melbourne'})});
+        assert.deepEqual((await search.json()).results,[{id:nationalAddressFixture.id,label:nationalAddressFixture.label}]);
+        const response=await fetch(base+'/data-overview?address=GAVIC12345&horizon=late&scenario=rcp85');
+        assert.equal(response.status,200);
+        assert.equal(response.headers.get('cache-control'),'private, no-store');
+        const html=await response.text();
+        assert.match(html,/Explore regional climate projections/);
+        assert.match(html,/Annual rainfall/);
+        assert.match(html,/2056–2085/);
+        assert.match(html,/G-NAF Core 2026-11 · VIC/);
+        assert.match(html,/id="btn-rcp85" value="rcp85" checked/);
+        assert.match(html,/horizon=mid&amp;scenario=rcp85/);
+        assert.doesNotMatch(html,/id="nsw-projections"|id="planning-context"|Fire weather days/);
+        assert.equal((await fetch(base+'/data-overview?address=GAVIC12345&horizon=bad')).status,400);
+        assert.equal((await fetch(base+'/data-overview?address=GAVIC12345&scenario=bad')).status,400);
+    } finally {
+        for(const [k,v] of Object.entries(previous)) {if(v===undefined)delete process.env[k];else process.env[k]=v;}
+        await Promise.all([new Promise(resolve=>server.close(resolve)),new Promise(resolve=>fixtureServer.close(resolve))]);
+    }
+});
