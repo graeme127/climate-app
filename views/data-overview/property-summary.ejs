@@ -1,0 +1,29 @@
+<section class="property-summary" id="summary" aria-labelledby="summary-title">
+    <div class="property-summary-heading">
+        <h2 id="summary-title">Summary</h2>
+        <div class="summary-scenario">
+            <span>Emissions scenario</span>
+            <fieldset id="emission-selector" class="scenario-selector"><legend class="sr-only">Select emissions scenario</legend>
+                <input type="radio" name="scenario" id="btn-rcp45" value="rcp45" <%= selectedScenario === "rcp45" ? "checked" : "" %>><label for="btn-rcp45"><strong>Intermediate</strong><span>RCP 4.5</span></label>
+                <input type="radio" name="scenario" id="btn-rcp85" value="rcp85" <%= selectedScenario === "rcp85" ? "checked" : "" %>><label for="btn-rcp85"><strong>Very high</strong><span>RCP 8.5</span></label>
+            </fieldset>
+        </div>
+    </div>
+    <% propertySummary.scenarios.forEach(scenario => { %>
+    <div class="summary-layout" data-scenario="<%= scenario.id %>" <%= selectedScenario!==scenario.id?'hidden':'' %>>
+        <ul class="summary-findings">
+            <% scenario.rows.forEach(row => { %><li><%= row.text %></li><% }) %>
+        </ul>
+        <div class="summary-comparison">
+            <table aria-label="Regional climate outlook by period">
+                <thead><tr><th scope="col">Climate</th><% propertySummary.columns.forEach(col => { %><th scope="col"><%= col.label %><small><%= col.range %></small></th><% }) %></tr></thead>
+                <tbody><% scenario.rows.forEach(row => { %><tr class="summary-<%= row.key %>"><th scope="row"><%= row.label %><small><%= row.unit %></small></th><% row.values.forEach((value,i) => { %><td class="<%= value==='—'?'summary-missing':'' %>"><span class="summary-point" aria-hidden="true"></span><strong><%= value %></strong><% if(i===0&&row.observedYears) { %><small><%= row.observedYears %></small><% } %></td><% }) %></tr><% }) %></tbody>
+            </table>
+        </div>
+    </div>
+    <% }) %>
+    <div class="summary-footnote">
+        <p><%= demo ? 'Illustrative regional data only.' : 'Regional model averages, not property-specific risk ratings.' %> A dash indicates unavailable data.</p>
+        <% if (coverage.planning) { %><a href="#planning-context">Check local bushfire and flood information →</a><% } else if (!demo) { %><a href="#local-planning">Check local property hazards →</a><% } %>
+    </div>
+</section>

@@ -47,6 +47,10 @@ test('national report uses current API, shared regional grid, cached epochs and 
     assert.equal(temp.scenarios[1].modelCount,2);
     assert.equal(report.data[1].past,'0.0');
     assert.equal(report.data[2].name,'Annual rainfall');
+    assert.deepEqual(report.propertySummary.columns.map(c=>c.label),['Observed','2050s','2070s']);
+    assert.deepEqual(report.propertySummary.scenarios[0].rows[0].values,['15','36','46']);
+    assert.deepEqual(report.propertySummary.scenarios[1].rows[0].values,['15','41','51']);
+    assert.match(report.propertySummary.scenarios[0].rows[0].text,/21°C warmer/);
     const late=await buildClimateReport({LATITUDE:-37.81,LONGITUDE:144.96},{client,horizon:'late'});
     assert.equal(calls.length,6);
     assert.equal(late.data[0].future85,'51.0');
@@ -55,6 +59,7 @@ test('national report uses current API, shared regional grid, cached epochs and 
     const outside=await buildClimateReport({LATITUDE:-29,LONGITUDE:167.95},{client});
     assert.equal(outside.outsideCoverage,true);
     assert.equal(outside.available,false);
+    assert.deepEqual(outside.propertySummary.scenarios[0].rows[0].values,['—','—','—']);
     assert.equal(calls.length,6);
 });
 test('projection extraction rejects wrong period/scenario and ambiguous duplicates',()=>{

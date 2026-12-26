@@ -28,7 +28,7 @@ test('homepage and sample report are responsive', async ({ page }, testInfo) => 
     await expect(page.getByText('Projected mean · RCP 4.5').first()).toBeHidden();
     await page.getByText('View yearly trends').first().click();
     await page.getByText('View data table').first().click();
-    await expect(page.getByRole('table').first()).toBeVisible();
+    await expect(page.locator('.trend-details table').first()).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBeTruthy();
     await page.screenshot({ path: testInfo.outputPath('sample-report.png'), fullPage: true });
 });
@@ -140,9 +140,14 @@ test('national report responds to period changes and preserves the chosen pathwa
     await expect(page.getByRole('heading',{name:'Explore regional climate projections'})).toBeVisible();
     await expect(page.getByRole('heading',{name:'Annual rainfall'})).toBeVisible();
     await expect(page.locator('.model-comparison:visible')).toHaveCount(3);
-    expect(await page.locator('.indicator-grid').evaluate(el=>el.getBoundingClientRect().top < document.querySelector('.location-section').getBoundingClientRect().top)).toBeTruthy();
+    expect(await page.locator('.property-summary').evaluate(el=>el.getBoundingClientRect().top < document.querySelector('.indicator-grid').getBoundingClientRect().top)).toBeTruthy();
+    await expect(page.locator('.summary-layout:visible .summary-findings li')).toHaveCount(3);
+    await expect(page.locator('.summary-layout:visible')).toContainText('2050s');
+    await expect(page.locator('.summary-layout:visible')).toContainText('2070s');
     await expect(page.locator('#nsw-projections')).toHaveCount(0);
     await page.locator('label[for=btn-rcp85]').click();
+    await expect(page.locator('.summary-layout[data-scenario=rcp85]')).toBeVisible();
+    await expect(page.locator('.summary-layout[data-scenario=rcp45]')).toBeHidden();
     await expect(page.getByRole('link',{name:/2070s/})).toHaveAttribute('href',/scenario=rcp85/);
     await page.getByRole('link',{name:/2070s/}).click();
     await expect(page.locator('#btn-rcp85')).toBeChecked();
