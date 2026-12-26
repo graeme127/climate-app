@@ -11,6 +11,14 @@ export const horizons = [
     { id: 'mid', start: 2040, end: 2059, offset: 2 },
     { id: 'late', start: 2080, end: 2099, offset: 6 }
 ];
+// Provider metadata is separate from coordinate lookup and visual rendering. A future
+// Australian provider must supply its own coverage, resolution, baseline and scenarios.
+export const narclimMetadata = {
+    source: 'NSW Government NARCliM2.0', coverage: 'NSW and ACT', resolutionKm: 4, modelCount: 10,
+    baseline: { start: 1990, end: 2009 },
+    scenarios: scenarios.map(({id,name,label}) => ({id,name,label})),
+    horizons: horizons.map(({id,start,end}) => ({id,start,end}))
+};
 export const narclimIndicators = [
     { key: 'temperature', name: 'Annual mean temperature', service: 'Tas', stem: 'tas', type: 'Diff', units: '°C', min: -30, max: 30 },
     { key: 'rainfall', name: 'Annual rainfall', service: 'Pr', stem: 'pr', type: 'percent', units: '%', min: -100, max: 100000 },
@@ -62,5 +70,5 @@ export async function getNarclimProjections(lat, lon, { fetchImpl = fetch, timeo
     }));
     const available = rows.some(row => row.status === 'available');
     const partial = rows.some(row => Object.values(row.values).flatMap(Object.values).some(value => value === null));
-    return { available, partial, rows, accessed: new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Sydney', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()) };
+    return { available, partial, rows, metadata: narclimMetadata, accessed: new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Sydney', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()) };
 }

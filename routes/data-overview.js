@@ -1,6 +1,7 @@
 import express from 'express';
 import { getAddressMetadata, AddressError } from '../backend-functions/getAddressMetadata.js';
 import { buildClimateReport } from '../backend-functions/climateReport.js';
+import { narclimSample } from '../backend-functions/narclimSample.js';
 import { getMPJson } from '../backend-functions/getMPdata.js';
 export const dataOverview = express.Router();
 
@@ -14,6 +15,6 @@ dataOverview.get('/', async (req, res, next) => {
         const report = await buildClimateReport(addressMetadata, { demo });
         if (demo && !report.available) throw new AddressError('Climate data is temporarily unavailable for this location. Please try again later.', 503);
         const mpData = !demo && addressMetadata.MP_ID ? await getMPJson(addressMetadata.MP_ID) : null;
-        res.render('data-overview', { addressMetadata, ...report, demo, mpData });
+        res.render('data-overview', { addressMetadata, ...report, demo, mpData, narclimExample: demo ? narclimSample : null });
     } catch (error) { next(error); }
 });

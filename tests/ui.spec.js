@@ -8,6 +8,17 @@ test('homepage and sample report are navigable and responsive', async ({ page },
     await page.screenshot({ path: testInfo.outputPath('homepage.png'), fullPage: true });
     await page.getByRole('link', { name: 'Explore a sample report' }).click();
     await expect(page.getByText('Sample data only.')).toBeVisible();
+    await expect(page.getByText('Central Sydney example',{exact:true})).toBeVisible();
+    const temperature = page.locator('[data-indicator=temperature] .nsw-card-number');
+    await expect(temperature).toContainText('+1.3');
+    await page.locator('label[for=pathway-high]').click();
+    await page.locator('label[for=horizon-late]').click();
+    await expect(temperature).toContainText('+3.3');
+    await expect(page.getByRole('heading',{name:'Late century change · 2080–2099'})).toBeVisible();
+    await expect(page.locator('#nsw-cards svg[role=img]')).toHaveCount(4);
+    await page.locator('#nsw-projections').screenshot({ path: testInfo.outputPath('nsw-outlook.png') });
+    await page.locator('label[for=pathway-medium]').click();
+    await page.locator('label[for=horizon-mid]').click();
     await expect(page.getByRole('heading', { name: 'Annual mean temperature' })).toBeVisible();
     await page.getByText('Very high', { exact: true }).click();
     await expect(page.getByText('Projected mean · RCP 8.5').first()).toBeVisible();
@@ -40,15 +51,21 @@ test('NSW projections consent, pathway switching, missing values and layout', as
     await page.route('**/api/narclim', route => {
         requested++;
         expect(route.request().postDataJSON()).toEqual({ lat: -33.868, lon: 151.208 });
-        return route.fulfill({ json: { available: true, partial: true, accessed: '2026-12-26', rows: [{ name: 'Annual rainfall', units: '%', values: { ssp126: { near: 0, mid: -4.3, late: null }, ssp245: { near: 2, mid: -6.977765, late: null }, ssp370: { near: null, mid: -15.012276, late: null } } }] } });
+        return route.fulfill({ json: { available: true, partial: true, accessed: '2026-12-26', rows: [{ key: 'rainfall', name: 'Annual rainfall', units: '%', values: { ssp126: { near: 0, mid: -4.3, late: null }, ssp245: { near: 2, mid: -6.977765, late: null }, ssp370: { near: -2, mid: null, late: -8 } } }] } });
     });
     await page.goto('/nsw-projections-test');
     await expect(page.getByRole('button', { name: 'Load NSW projections' })).toBeVisible();
     expect(requested).toBe(0);
     await page.getByRole('button', { name: 'Load NSW projections' }).click();
+    await expect(page.locator('.nsw-card-number')).toContainText('-7.0');
+    await expect(page.locator('.nsw-chart line[stroke="#b44838"]')).toHaveCount(0); // no line across unavailable mid-period
+    await page.getByText('View exact values by pathway and period').click();
     await expect(page.getByRole('cell', { name: '-7.0 %' })).toBeVisible();
     await expect(page.getByRole('cell', { name: 'No data' })).toBeVisible();
-    await page.getByLabel('Emissions pathway').selectOption('ssp126');
+    await page.locator('label[for=pathway-low]').click();
+    await page.locator('label[for=horizon-near]').click();
+    await expect(page.locator('.nsw-card-number')).toContainText('0.0');
+    await expect(page.locator('label[for=horizon-near]')).toBeVisible();
     await expect(page.getByRole('cell', { name: '0.0 %', exact: true })).toBeVisible();
     await expect(page.getByRole('cell', { name: '-4.3 %' })).toBeVisible();
     expect(requested).toBe(1);

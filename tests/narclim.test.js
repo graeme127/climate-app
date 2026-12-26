@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { narclimSample } from '../backend-functions/narclimSample.js';
 import { validCoordinates, narclimIndicators, getNarclimProjections, parseNarclimResponse } from '../backend-functions/narclim.js';
 const temp = narclimIndicators[0], fire = narclimIndicators[3];
 const result = (layerId, layerName, attributes) => ({ layerId, layerName, attributes });
@@ -43,4 +44,16 @@ test('invalid location never calls a provider and all-failure is unavailable', a
     await assert.rejects(getNarclimProjections(-50,151,{fetchImpl:()=>{throw new Error('must not call');}}),RangeError);
     const report = await getNarclimProjections(-33,151,{fetchImpl:async()=>({ok:false})});
     assert.equal(report.available,false); assert.equal(report.partial,true); assert.ok(report.rows.every(row=>row.status==='unavailable'));
+});
+
+test('the clearly identified example includes 36 complete verified change values and source metadata', () => {
+    assert.equal(narclimSample.label,'Central Sydney example');
+    assert.equal(narclimSample.accessed,'2026-12-26');
+    assert.equal(narclimSample.metadata.coverage,'NSW and ACT');
+    assert.equal(narclimSample.metadata.resolutionKm,4);
+    assert.deepEqual(narclimSample.metadata.baseline,{start:1990,end:2009});
+    const values=narclimSample.rows.flatMap(row=>Object.values(row.values).flatMap(Object.values));
+    assert.equal(values.length,36); assert.ok(values.every(Number.isFinite));
+    assert.equal(narclimSample.rows[0].values.ssp370.late,3.326743);
+    assert.equal(narclimSample.rows[1].values.ssp245.mid,-6.977765);
 });
