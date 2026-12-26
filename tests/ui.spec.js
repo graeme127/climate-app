@@ -8,6 +8,17 @@ test('homepage and sample report are navigable and responsive', async ({ page },
     await page.screenshot({ path: testInfo.outputPath('homepage.png'), fullPage: true });
     await page.getByRole('link', { name: 'Explore a sample report' }).click();
     await expect(page.getByText('Sample data only.')).toBeVisible();
+    await expect(page.getByText('Central Sydney example',{exact:true})).toBeVisible();
+    const temperature = page.locator('[data-indicator=temperature] .nsw-card-number');
+    await expect(temperature).toContainText('+1.3');
+    await page.locator('label[for=pathway-high]').click();
+    await page.locator('label[for=horizon-late]').click();
+    await expect(temperature).toContainText('+3.3');
+    await expect(page.getByRole('heading',{name:'Late century change · 2080–2099'})).toBeVisible();
+    await expect(page.locator('#nsw-cards svg[role=img]')).toHaveCount(4);
+    await page.locator('#nsw-projections').screenshot({ path: testInfo.outputPath('nsw-outlook.png') });
+    await page.locator('label[for=pathway-medium]').click();
+    await page.locator('label[for=horizon-mid]').click();
     await expect(page.getByRole('heading', { name: 'Annual mean temperature' })).toBeVisible();
     await page.getByText('Very high', { exact: true }).click();
     await expect(page.getByText('Projected mean · RCP 8.5').first()).toBeVisible();
@@ -30,4 +41,96 @@ test('address suggestions can be selected and are invalidated when edited', asyn
     await expect(page.getByRole('button', { name: 'Explore my climate' })).toBeEnabled();
     await input.fill('Another place');
     await expect(page.getByRole('button', { name: 'Explore my climate' })).toBeDisabled();
+});
+
+test('NSW projections consent, pathway switching, missing values and layout', async ({ page }) => {
+    const { default: ejs } = await import('ejs');
+    const panel = await ejs.renderFile('views/data-overview/narclim.ejs', { addressMetadata: { LATITUDE: -33.868, LONGITUDE: 151.208 } });
+    await page.route('**/nsw-projections-test', route => route.fulfill({ contentType: 'text/html', body: `<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/styles.min.css"><script src="/frontend-functions.min.js"></script></head><body><main class="report-main">${panel}</main></body></html>` }));
+    let requested = 0;
+    await page.route('**/api/narclim', route => {
+        requested++;
+        expect(route.request().postDataJSON()).toEqual({ lat: -33.868, lon: 151.208 });
+        return route.fulfill({ json: { available: true, partial: true, accessed: '2026-12-26', rows: [{ key: 'rainfall', name: 'Annual rainfall', units: '%', values: { ssp126: { near: 0, mid: -4.3, late: null }, ssp245: { near: 2, mid: -6.977765, late: null }, ssp370: { near: -2, mid: null, late: -8 } } }] } });
+    });
+    await page.goto('/nsw-projections-test');
+    await expect(page.getByRole('button', { name: 'Load NSW projections' })).toBeVisible();
+    expect(requested).toBe(0);
+    await page.getByRole('button', { name: 'Load NSW projections' }).click();
+    await expect(page.locator('.nsw-card-number')).toContainText('-7.0');
+    await expect(page.getByText('Consider water resilience')).toBeVisible();
+    await expect(page.getByText('Prepare for warmer conditions')).toBeHidden();
+    await expect(page.locator('.nsw-chart line[stroke="#b44838"]')).toHaveCount(0); // no line across unavailable mid-period
+    await page.getByText('View exact values by pathway and period').click();
+    await expect(page.getByRole('cell', { name: '-7.0 %' })).toBeVisible();
+    await expect(page.getByRole('cell', { name: 'No data' })).toBeVisible();
+    await page.locator('label[for=pathway-low]').click();
+    await page.locator('label[for=horizon-near]').click();
+    await expect(page.locator('.nsw-card-number')).toContainText('0.0');
+    await expect(page.locator('#nsw-home-actions')).toBeHidden();
+    await expect(page.locator('label[for=horizon-near]')).toBeVisible();
+    await expect(page.getByRole('cell', { name: '0.0 %', exact: true })).toBeVisible();
+    await expect(page.getByRole('cell', { name: '-4.3 %' })).toBeVisible();
+    expect(requested).toBe(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBeTruthy();
+});
+
+test('local planning context distinguishes mapped designation, no match and unavailable', async ({ page }, testInfo) => {
+    const { default: ejs } = await import('ejs');
+    const panel = await ejs.renderFile('views/data-overview/planning-context.ejs', { demo: false, addressMetadata: {LATITUDE:-33.72,LONGITUDE:150.3} });
+    await page.route('**/planning-test', route => route.fulfill({contentType:'text/html',body:`<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/styles.min.css"><script src="/frontend-functions.min.js"></script></head><body><main class="report-main">${panel}</main></body></html>`}));
+    let requests=0;
+    await page.route('**/api/planning-context', route => {
+        requests++;
+        expect(route.request().postDataJSON()).toEqual({lat:-33.72,lon:150.3});
+        return requests === 1 ? route.fulfill({json:{status:'mapped',matches:[{category:'Vegetation Category 1',updated:'2025-05-14'}],accessed:'2026-12-26'}}) :
+            requests === 2 ? route.fulfill({json:{status:'no-match',matches:[],accessed:'2026-12-26'}}) : route.fulfill({status:503,json:{status:'unavailable'}});
+    });
+    await page.goto('/planning-test');
+    await expect(page.getByText('Not checked yet')).toBeVisible();
+    expect(requests).toBe(0);
+    await page.getByRole('button',{name:'Check bushfire designation'}).click();
+    await expect(page.getByText('Mapped designation at this point')).toBeVisible();
+    await expect(page.getByText('Vegetation Category 1')).toBeVisible();
+    await expect(page.getByText('Check with your local council')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBeTruthy();
+    await page.locator('#planning-context').screenshot({path:testInfo.outputPath('planning-context.png')});
+    await page.getByRole('button',{name:'Check again'}).click();
+    await expect(page.getByText('No mapped intersection returned')).toBeVisible();
+    await expect(page.locator('#planning-description')).toContainText('This does not establish that the property is outside a designation or safe from bushfire.');
+    await expect(page.getByText('Vegetation Category 1')).toBeHidden();
+    await page.getByRole('button',{name:'Check again'}).click();
+    await expect(page.getByText('Map check unavailable')).toBeVisible();
+    expect(requests).toBe(3);
+});
+
+test('national report responds to period changes and preserves the chosen pathway', async ({page},testInfo)=>{
+    const {default:ejs}=await import('ejs');
+    const {nationalClimateFixture,nationalAddressFixture:a}=await import('./national-fixture.js');
+    const {buildClimateReport}=await import('../backend-functions/climateReport.js');
+    const {reportCoverage}=await import('../backend-functions/reportCoverage.js');
+    const addressMetadata={id:a.id,label:a.label,LATITUDE:a.lat,LONGITUDE:a.lon,state:a.state,geocodeType:a.geocodeType,addressRelease:a.release,addressSource:'G-NAF Core'};
+    await page.route(url=>url.protocol==='https:',route=>route.abort());
+    await page.route('**/data-overview?address=GAVIC12345*',async route=>{
+        const params=new URL(route.request().url()).searchParams;
+        const report=await buildClimateReport(addressMetadata,{client:nationalClimateFixture,horizon:params.get('horizon')||'near'});
+        const body=await ejs.renderFile('views/data-overview.ejs',{addressMetadata,...report,demo:false,selectedScenario:params.get('scenario')||'rcp45',mpData:null,coverage:reportCoverage(addressMetadata),narclimExample:null});
+        return route.fulfill({contentType:'text/html; charset=utf-8',body});
+    });
+    await page.goto('/data-overview?address=GAVIC12345');
+    await expect(page.getByRole('heading',{name:'Explore regional climate projections'})).toBeVisible();
+    await expect(page.getByRole('heading',{name:'Annual rainfall'})).toBeVisible();
+    await expect(page.locator('.model-comparison:visible')).toHaveCount(3);
+    expect(await page.locator('.indicator-grid').evaluate(el=>el.getBoundingClientRect().top < document.querySelector('.location-section').getBoundingClientRect().top)).toBeTruthy();
+    await expect(page.locator('#nsw-projections')).toHaveCount(0);
+    await page.locator('label[for=btn-rcp85]').click();
+    await expect(page.getByRole('link',{name:/2070s/})).toHaveAttribute('href',/scenario=rcp85/);
+    await page.getByRole('link',{name:/2070s/}).click();
+    await expect(page.locator('#btn-rcp85')).toBeChecked();
+    await expect(page.getByRole('link',{name:/2070s/})).toHaveAttribute('aria-current','true');
+    await expect(page.getByText('Projected mean · RCP 8.5').first()).toBeVisible();
+    await expect(page.getByText('Projected mean · RCP 4.5').first()).toBeHidden();
+    await expect(page.locator('[data-scenario=rcp85] .metric-period').first()).toContainText('2056–2085 · 30 years');
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBeTruthy();
+    await page.screenshot({path:testInfo.outputPath('national-outlook.png'),fullPage:true});
 });

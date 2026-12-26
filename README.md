@@ -1,6 +1,6 @@
 # MyClimate (Climometer)
 
-MyClimate is an Express/EJS website for exploring observed and projected local climate conditions for NSW addresses, alongside climate-related parliamentary voting records where available.
+MyClimate is an Express/EJS website for exploring observed and projected local climate conditions for NSW addresses, with an opt-in national G-NAF Core catalogue adapter and climate-related parliamentary voting records where available. National coverage is not enabled until a complete release is staged and verified.
 
 ## Quick start (offline sample data)
 
@@ -20,10 +20,10 @@ Set `USETESTDATA=false` and configure the environment on the server (not in brow
 
 - `ENV`: dev or prod; `PORT` overrides `PORTDEV` (8081) or `PORTPROD` (8080).
 - `INDRAKEY`: server-side IndraWeb key; `INDRA_HOST`: climate data host.
-- `SEARCHKEY`: server-side Meilisearch key with search-only access to `addresses2`; `SEARCH_HOST`: Meilisearch endpoint, including any reverse-proxy prefix (default is `https://www.myclimate.com.au/address`).
+- `SEARCHKEY`: server-side Meilisearch key with search-only access to `addresses2` (or the validated release-specific national index); `SEARCH_HOST`: Meilisearch endpoint, including any reverse-proxy prefix (default is `https://www.myclimate.com.au/address`).
 - `DATA_DIR`: shared data folder, defaults to `data` in working directory.
 
-Live address reports require these external files:
+Legacy NSW address reports require these external files:
 
 - `address-id-coordinates-mp-id-gnaf-core-columns.csv`, columns `id,LATITUDE,LONGITUDE,MP_ID`.
 - `address-id-labels-nsw.psv`, columns `id|label`.
@@ -31,6 +31,8 @@ Live address reports require these external files:
 - `theyvoteforyou/climate-policy-vote-counts.json` and `climate-key-messages-subcluster.json` (optional datasets for existing JSON routes).
 
 Address data preparation: [address G-NAF / CED / MP data wrangling](https://github.com/climate-app/adddress-gnaf-ced-mp-data-wrangling). Parliamentary votes: [They Vote For You](https://theyvoteforyou.org.au/). Verify address coverage, electoral mapping dates and climate model provenance with the data providers. The regional climate summary is not displayed until a correct spatial region join is available.
+
+National mode is optional: see [the national rollout runbook](docs/australia-expansion.md). The national index provides geocodes directly, so it does not depend on the legacy NSW address files. Electoral records are not yet joined nationally.
 
 ## Development and verification
 
@@ -51,4 +53,4 @@ Do not publish `.env`, production data or service keys. The retired `/meilikey` 
 
 ## Scientific scope
 
-The climate API requests 1993–2022 observations and 2016–2045 projections under RCP 4.5 and RCP 8.5. Actual valid years are shown, and models are weighted equally over shared years. Model-mean ranges are descriptive, not confidence intervals; the periods overlap and differences are not single-year forecasts. Fire weather is an FFDI threshold indicator, not building-level fire risk. Rainfall, flood, coastal inundation, building vulnerability and nationwide coverage are deliberately not represented as completed features.
+The current Indra API requests 1993–2022 observations and selectable 2016–2045, 2036–2065 or 2056–2085 projections under RCP 4.5 and RCP 8.5. The three live indicators are annual mean temperature, days at or above 35°C, and total annual precipitation (labelled rainfall). Six cached requests retrieve all three periods and both scenarios per 0.05° grid cell; exact residential coordinates are not sent to Indra. Actual valid years are shown, and models are weighted equally over shared years. Model-mean ranges are descriptive, not confidence intervals; the periods overlap and differences are not single-year forecasts. Indra retired live FFDI endpoints in August 2026; only the clearly labelled offline demonstration retains its historic FFDI fixture. The newer NSW severe-fire-weather indicator remains distinct. The separate NSW NARCliM2.0 section supports modelled changes in mean temperature, rainfall, hot days and severe fire weather (FFDI >50), under three SSP pathways and three 20-year periods through 2099. It uses a user-initiated POST to `/api/narclim`; the server queries the official public NSW raster identify services with coordinates only, and handles unavailable responses independently. No downloaded raster archive or API key is required. The report provides attribution, baseline, units and limitations. See `docs/nsw-data-roadmap.md` and `docs/australia-expansion.md`. The sample report includes a clearly labelled saved central Sydney NARCliM2.0 snapshot, accessed 26 December 2026, for interactive chart exploration without sending user coordinates. Flood, coastal inundation, building vulnerability and active nationwide address coverage are not completed features. The national ingestion and regional climate request path require real-provider staging checks.

@@ -6,7 +6,7 @@ import path from 'node:path';
 import { getAddressMetadata, validateAddressId } from '../backend-functions/getAddressMetadata.js';
 import { searchAddresses } from '../backend-functions/addressSearch.js';
 import { createClimateClient } from '../backend-functions/indrawebIO.js';
-import { annualSeries, summariseProjection, createDataOverviewBoxData } from '../backend-functions/indrawebWrangle.js';
+import { annualSeries, summariseProjection, createDataOverviewBoxData, modelChangeGeometry } from '../backend-functions/indrawebWrangle.js';
 import { buildClimateReport } from '../backend-functions/climateReport.js';
 
 test('address IDs must be plain known-format strings', () => {
@@ -80,4 +80,15 @@ test('one unavailable climate series does not blank out the entire report', asyn
     client.getAnnualFFDIProjections = async () => { throw Error('unavailable'); };
     const report = await buildClimateReport({}, { demo: true, client });
     assert.equal(report.available, true); assert.equal(report.partial, true); assert.equal(report.data[2].available, true); assert.equal(report.data[2].future45, 'Unavailable');
+});
+
+test('model comparison uses one scale per indicator, including zero and negative changes',()=>{
+    const a={mean:8,min:6,max:10},b={mean:13,min:11,max:15};
+    const [first,second]=modelChangeGeometry(10,[a,b]);
+    assert.equal(first.observed,second.observed);
+    assert.ok(first.mean<first.observed&&second.mean>second.observed);
+    assert.equal(first.min,15);assert.equal(second.max,285);
+    assert.equal(first.lowChange,'-4.0');assert.equal(second.highChange,'+5.0');
+    assert.deepEqual(modelChangeGeometry(null,[a,b]),[null,null]);
+    assert.equal(modelChangeGeometry(10,[null,{mean:10,min:10,max:10}])[1].mean,150);
 });

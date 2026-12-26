@@ -8,10 +8,10 @@
         <div class="hero-content">
             <p class="eyebrow">Explore your local climate</p>
             <h1>What will your home’s <em>climate</em> be like?</h1>
-            <p class="hero-intro">Understand how temperature, extreme heat and fire weather could change where you live.</p>
+            <p class="hero-intro">Understand how temperature, extreme heat, rainfall and other climate conditions could change where you live.</p>
             <% if (demoMode) { %><p class="notice">This environment is in demonstration mode. Try the sample report below.</p><% } %>
             <form class="address-form" action="/data-overview" method="get" id="address-form">
-                <label for="address-search">Enter an address in NSW</label>
+                <label for="address-search"><%= nationalMode ? 'Enter an Australian street address' : 'Enter an address in NSW' %></label>
                 <div class="search-row">
                     <div class="search-input-wrap">
                         <input type="search" id="address-search" placeholder="Street address or suburb" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="address-options" aria-describedby="address-status" maxlength="160" autocomplete="off" required <%= demoMode ? 'disabled' : '' %>>
@@ -34,9 +34,9 @@
         <div class="feature-grid">
             <article class="feature"><div class="feature-icon heat-icon" aria-hidden="true">°</div><div><h3>Temperature</h3><p>Explore historical annual averages and compare climate projections.</p></div></article>
             <article class="feature"><div class="feature-icon sun-icon" aria-hidden="true">☀</div><div><h3>Extreme heat</h3><p>See how the number of days reaching 35°C may change.</p></div></article>
-            <article class="feature"><div class="feature-icon fire-icon" aria-hidden="true">↟</div><div><h3>Fire weather</h3><p>Understand projected days meeting a fire weather threshold.</p></div></article>
+            <article class="feature"><div class="feature-icon" aria-hidden="true">≈</div><div><h3>Rainfall</h3><p>Understand projected rainfall; explore severe fire weather where NSW climate models are available.</p></div></article>
         </div>
-        <p class="coverage-note">Currently covering NSW addresses. Climate projections describe regional conditions, not the individual risk of a building.</p>
+        <p class="coverage-note"><%= nationalMode ? "National address catalogue. Climate data and planning coverage vary by location." : "Currently covering NSW addresses." %> Climate projections describe regional conditions, not the individual risk of a building. <% if (nationalMode) { %><a href="/evidence#address-data">Address data and attribution</a>.<% } %></p>
     </section>
 </main>
 <footer><%- include('partials/footer') %></footer>

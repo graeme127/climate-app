@@ -6,7 +6,7 @@ for (const [directory, extension, destination] of [
     ['frontend-assets/js', '.js', 'public/frontend-functions.min.js'],
     ['frontend-assets/css', '.css', 'public/styles.min.css']
 ]) {
-    const active = extension === '.js' ? ['addEmissionToggleToButtons.js', 'autocompleteAddress.js', 'dataOverviewChartjs.js', 'showLocationMap.js'] : ['styles.css'];
+    const active = extension === '.js' ? ['addEmissionToggleToButtons.js', 'autocompleteAddress.js', 'dataOverviewChartjs.js', 'showLocationMap.js', 'narclimReport.js', 'planningContext.js'] : ['styles.css'];
     const available = await readdir(directory);
     const files = active.filter(name => available.includes(name)).sort();
     if (files.length !== active.length) throw new Error('Missing frontend assets');
