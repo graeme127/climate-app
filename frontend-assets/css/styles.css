@@ -27,14 +27,14 @@ header{background:#fff;border-bottom:1px solid var(--line)}.site-nav{max-width:1
 .nsw-options input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 .nsw-options label{cursor:pointer;display:grid;gap:4px;align-content:center;justify-items:center;min-width:0;text-align:center;background:transparent;border:1px solid transparent;border-radius:9px;color:#3e5e57;padding:10px 4px;min-height:57px;font-size:clamp(.73rem,1.15vw,.9rem);line-height:1.25;font-weight:650;transition:background .15s,border-color .15s}
 .nsw-options label small{font-size:clamp(.65rem,1vw,.76rem);font-weight:500;white-space:nowrap;color:#526a62;font-variant-numeric:tabular-nums}
-.nsw-options label span{display:flex;align-items:center;gap:5px;justify-content:center;white-space:nowrap}
+.nsw-options label span{display:flex;align-items:center;gap:5px;justify-content:center;white-space:normal}
 .nsw-options input:checked+label{background:white;border-color:#a8c9bb;color:#153f37;box-shadow:0 2px 5px #163e3510}
 .nsw-options input:focus-visible+label{outline:3px solid #bf8734;outline-offset:2px}
 .nsw-options label:hover{background:#f4f8f5}
 .nsw-options label i,.nsw-mark{display:inline-block;width:8px;height:8px;flex:none;background:var(--scenario-color);border-radius:50%;vertical-align:middle}
-.pathway-low{--scenario-color:var(--outlook-low)}.pathway-low i,.nsw-mark-square{border-radius:1px}
+.pathway-low{--scenario-color:var(--outlook-low)}.nsw-options .pathway-low i,.nsw-mark-square{border-radius:1px}
 .pathway-medium{--scenario-color:var(--outlook-mid)}
-.pathway-high{--scenario-color:var(--outlook-high)}.pathway-high i,.nsw-mark-triangle{border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.pathway-high{--scenario-color:var(--outlook-high)}.nsw-options .pathway-high i,.nsw-mark-triangle{border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}
 .nsw-dashboard-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);align-items:end;gap:12px;margin:24px 0 16px}
 .nsw-dashboard-intro h3{font-size:clamp(1.2rem,2.25vw,1.65rem);letter-spacing:-.035em;margin-bottom:5px}
 .nsw-dashboard-intro p{font-size:.85rem;line-height:1.4;color:#49645a}

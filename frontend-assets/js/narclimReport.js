@@ -52,7 +52,7 @@
         const values = pathways.flatMap(pathway => periods.map(period => valueAt(row,pathway.id,period.id))).filter(isValue);
         if (!values.length) return el('p','nsw-chart-empty','No model values available for this indicator.');
         const range = yScale(values);
-        const left=49, right=337, top=15, bottom=127;
+        const left=49, right=337, top=20, bottom=127;
         const x = year => periods.length === 1 ? (left+right)/2 : left + 11 + (year-periods[0].year)/(periods.at(-1).year-periods[0].year)*(right-left-22);
         const y = value => bottom - (value-range.bottom)/(range.top-range.bottom)*(bottom-top);
         const description = pathways.map(pathway => `${pathway.label}: ${periods.map(period => `${period.range} ${valueText(valueAt(row,pathway.id,period.id))}`).join(', ')}`).join('; ');
@@ -65,7 +65,7 @@
             svg.append(svgEl('line',{x1:left,y1:yy,x2:right,y2:yy,stroke:zero?'#8b9b98':'#e0e9e4','stroke-width':zero?'1.25':'1',...(zero?{'stroke-dasharray':'4 3'}:{})}));
             svg.append(svgEl('text',{x:left-8,y:yy+4,'text-anchor':'end',class:'nsw-axis-label'},range.label(tick)));
         }
-        svg.append(svgEl('text',{x:4,y:10,class:'nsw-axis-unit'},row.units));
+        svg.append(svgEl('text',{x:left,y:10,class:'nsw-axis-unit'},row.units));
         svg.append(svgEl('line',{x1:selectedX,y1:top-3,x2:selectedX,y2:bottom+3,stroke:'#8b9b98','stroke-width':'1','stroke-dasharray':'2 3'}));
         for (const period of periods) svg.append(svgEl('text',{x:x(period.year),y:145,'text-anchor':'middle',class:period.id===horizon?'nsw-axis-selected':'nsw-axis-label'},period.short));
         // Render selected pathway last, making it prominent without suppressing the others.
