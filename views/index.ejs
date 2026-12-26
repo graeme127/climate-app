@@ -7,7 +7,7 @@
     <section class="hero">
         <div class="hero-content">
             <p class="eyebrow hero-kicker"><span class="status-dot" aria-hidden="true"></span> <%= nationalMode ? 'Explore Australia’s changing climate' : 'Explore New South Wales’ changing climate' %></p>
-            <h1>What will your home’s <em>climate</em> be like?</h1>
+            <h1>What will your home’s <em>climate</em> be&nbsp;like?</h1>
             <p class="hero-intro">Look beyond today’s weather. Discover how heat, rainfall and other climate conditions could change in the places you call home.</p>
             <% if (demoMode) { %><p class="notice">This environment is in demonstration mode. Try the sample report below.</p><% } %>
             <form class="address-form" action="/data-overview" method="get" id="address-form">
@@ -31,7 +31,7 @@
             <div class="hero-photo-label"><span aria-hidden="true" class="photo-dot"></span> Australian coastal neighbourhood · illustration</div>
             <div class="hero-insight">
                 <div class="insight-header"><span class="insight-pin"><i aria-hidden="true"></i> Central Sydney example</span><span>2040–2059</span></div>
-                <div class="insight-body"><div><span class="insight-value">+1.3<small>°C</small></span><span class="insight-label">Annual mean temperature</span></div><div class="insight-graphic" aria-label="Projected change: near term +0.8, mid-century +1.3, late century +2.3 degrees Celsius"><span><b>0.8</b><i style="--bar-height:35%"></i><small>2020–39</small></span><span class="insight-active"><b>1.3</b><i style="--bar-height:57%"></i><small>2040–59</small></span><span><b>2.3</b><i style="--bar-height:100%"></i><small>2080–99</small></span></div></div>
+                <div class="insight-body"><div><span class="insight-value">+1.3<small>°C</small></span><span class="insight-label">Annual mean temperature</span></div><div class="insight-graphic" role="img" aria-label="Projected change: near term +0.8, mid-century +1.3, late century +2.3 degrees Celsius"><span><b>0.8</b><i style="--bar-height:35%"></i><small>2020–39</small></span><span class="insight-active"><b>1.3</b><i style="--bar-height:57%"></i><small>2040–59</small></span><span><b>2.3</b><i style="--bar-height:100%"></i><small>2080–99</small></span></div></div>
                 <p>Medium emissions · change relative to 1990–2009 · NARCliM2.0</p>
             </div>
         </div>
