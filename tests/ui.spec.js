@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test('homepage and sample report are navigable and responsive', async ({ page }, testInfo) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('What will your home');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Climate projections for your home');
     await expect(page.getByRole('button', { name: 'Explore my climate' })).toBeDisabled();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBeTruthy();
     await page.screenshot({ path: testInfo.outputPath('homepage.png'), fullPage: true });
