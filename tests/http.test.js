@@ -18,7 +18,8 @@ test('HTTP routes render home, sample report, errors and guard secret endpoint',
         const key = await fetch(`${base}/meilikey`); assert.equal(key.status, 410); assert.doesNotMatch(await key.text(), /fixture-key/);
         assert.equal((await fetch(`${base}/printEnv`)).status, 404);
         assert.equal((await fetch(`${base}/evidence`)).status, 200);
-        const science = await fetch(`${base}/climate-science`); assert.equal(science.status, 200); assert.match(await science.text(), /The extra carbon has a fingerprint/);
+        const science = await fetch(`${base}/climate-science`); assert.equal(science.status, 200); const scienceHtml = await science.text(); assert.match(scienceHtml, /The extra carbon has a fingerprint/); assert.match(scienceHtml, /observations through 2025/); assert.match(scienceHtml, /429 ppm on 24 December 2026/); assert.match(homeHtml, /favicon-32x32\.png\?v=climometer-20261227/);
+        for (const asset of ['favicon-16x16.png','favicon-32x32.png','apple-touch-icon.png','android-chrome-192x192.png','android-chrome-512x512.png']) { const icon = await fetch(`${base}/${asset}?v=climometer-20261227`); assert.equal(icon.status,200); assert.match(icon.headers.get('content-type'), /image\/png/); }
         for (const asset of ['ice-core-history.png','labe-co2-800k-2025.png']) { const image = await fetch(`${base}/images/science/${asset}`); assert.equal(image.status,200); assert.match(image.headers.get('content-type'),/image\/png/); }
         const actions=await fetch(`${base}/actions`); assert.equal(actions.status,200); assert.match(await actions.text(), /4.7 trillion/);
         const invalid = await fetch(`${base}/api/narclim`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({lat:-45,lon:151}) });
