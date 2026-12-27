@@ -19,7 +19,7 @@ EXPECTED_IP = "175.45.183.180"
 DOMAINS = [PRIMARY, "climometer.au", "climometer.com"]
 CONFIG = Path("/etc/nginx/nginx.conf")
 DEFAULT = Path("/etc/nginx/sites-enabled/default")
-NEW = Path("/etc/nginx/sites-enabled/climometer-domains")
+NEW = Path("/etc/nginx/sites-enabled/default-climometer-domains")
 WEBROOT = Path("/var/www/climometer-acme")
 HOOK = Path("/etc/letsencrypt/renewal-hooks/deploy/climometer-domains")
 BACKUP = Path("/root/climometer-domain-config-backup")
@@ -111,14 +111,8 @@ def install(proxy):
     prior_new = NEW.read_text() if NEW.exists() else None
     if prior_new is not None and not prior_new.startswith(MARKER):
         raise RuntimeError(f"Refusing to overwrite unmanaged configuration {NEW}")
-    include = f"    include {NEW};"
-    if not re.search(r"(?m)^\s*include\s+/etc/nginx/sites-enabled/climometer-domains\s*;", config):
-        match = re.search(r"(?m)^([ \t]*)include\s+/etc/nginx/sites-enabled/default\s*;[ \t]*$", config)
-        if not match:
-            raise RuntimeError("Expected explicit site include not found; refusing to modify nginx.conf")
-        updated = config[:match.end()] + "\n" + match.group(1) + include.strip() + config[match.end():]
-    else:
-        updated = config
+    if not re.search(r"(?m)^[ \t]*include\s+/etc/nginx/sites-enabled/default\*\s*;", config):
+        raise RuntimeError("Expected existing wildcard site include not found; refusing to modify nginx.conf")
     before = health(OLD)
     if before != "200":
         raise RuntimeError(f"Current production homepage returned {before}; not making changes")
@@ -128,8 +122,6 @@ def install(proxy):
         shutil.copy2(CONFIG, original_backup)
     try:
         write(NEW, configuration(proxy))
-        if updated != config:
-            write(CONFIG, updated)
         cmd("nginx", "-t")
         cmd("systemctl", "reload", "nginx")
         if health(OLD) != "200":
@@ -139,8 +131,6 @@ def install(proxy):
             NEW.unlink(missing_ok=True)
         else:
             write(NEW, prior_new)
-        if updated != config:
-            write(CONFIG, config)
         cmd("nginx", "-t")
         cmd("systemctl", "reload", "nginx")
         raise
