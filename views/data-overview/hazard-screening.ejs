@@ -14,7 +14,7 @@
         <div class="coastal-hazards">
             <div class="coastal-header"><div><h3>Coastal exposure over time</h3><p>NSW 2025 coastal hazard mapping</p></div><label>Emissions pathway <select id="hazard-pathway"><option value="245">Intermediate · SSP2-4.5</option><option value="585">Very high · SSP5-8.5</option></select></label></div>
             <div class="hazard-table-wrap"><table aria-label="Mapped coastal exposure by year"><thead><tr><th scope="col">Hazard</th><th scope="col">2020<small>Baseline map</small></th><th scope="col">2050</th><th scope="col">2100</th></tr></thead><tbody>
-            <% [['estuary','Tidal inundation'],['erosion','Coastal erosion']].forEach(([key,label])=>{ %><tr><th scope="row"><%= label %></th><% ['baseline','mid','late'].forEach(period=>{ %><td><span class="hazard-label" id="hazard-<%= key %>-<%= period %>"></span></td><% }) %>
+            <% [['estuary','Tidal inundation'],['erosion','Coastal erosion']].forEach(([key,label])=>{ %><tr><th scope="row"><%= label %></th><% ['baseline','mid','late'].forEach(period=>{ %><td><span class="hazard-label" id="hazard-<%= key %>-<%= period %>"></span></td><% }) %></tr><% }) %>
             </tbody></table></div>
             <ul class="coastal-findings" aria-live="polite"><li id="hazard-estuary-finding"></li><li id="hazard-erosion-finding"></li></ul>
             <p class="hazard-note">Tidal inundation uses the mapped extent for water levels exceeded about 4 days per year (connected areas only, not river flooding). Erosion uses the 99th-percentile modelled extent, clipped to erodible coastal areas. These are not predictions of when a home will flood or be damaged.</p>
