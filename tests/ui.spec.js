@@ -240,7 +240,7 @@ test('MP draft prefers the explicitly loaded newer NSW projections without mixin
     const {default:ejs}=await import('ejs');
     const panel=await ejs.renderFile('views/data-overview/report-actions.ejs',{mpData:null,voteSignals:[]});
     const summary='<fieldset id="emission-selector"><input type="radio" value="rcp45" checked></fieldset><div class="summary-layout" data-scenario="rcp45"><ul class="summary-findings"><li>Older regional estimate.</li></ul></div><div id="nsw-results"><p id="nsw-selection-description">Medium emissions (SSP2-4.5) · Relative to 1990–2009</p><section id="nsw-impact-summary"><p id="nsw-impact-period">Medium emissions · 2040–2059, compared with 1990–2009</p><ul id="nsw-impact-list"><li>Average temperature is projected to be 1.3°C warmer.</li><li>Rainfall. No projection is available for this selection.</li></ul></section></div>';
-    await page.route('**/mp-newer-draft-test',route=>route.fulfill({contentType:'text/html',body:`<!doctype html><html><head><script src="/frontend-functions.min.js"></script></head><body>${summary}${panel}</body></html>`}));
+    await page.route('**/mp-newer-draft-test',route=>route.fulfill({contentType:'text/html; charset=utf-8',body:`<!doctype html><html><head><script src="/frontend-functions.min.js"></script></head><body>${summary}${panel}</body></html>`}));
     await page.goto('/mp-newer-draft-test');
     await page.getByRole('button',{name:'Prepare my email'}).click();
     await expect(page.locator('#mp-draft')).toHaveValue(/NSW NARCliM2.0 projection/);
