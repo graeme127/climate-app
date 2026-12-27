@@ -247,3 +247,17 @@ test('MP draft prefers the explicitly loaded newer NSW projections without mixin
     await expect(page.locator('#mp-draft')).toHaveValue(/1.3°C warmer/);
     await expect(page.locator('#mp-draft')).not.toHaveValue(/Older regional estimate|No projection is available/);
 });
+
+test('regional locality search is readable and actionable on mobile and desktop', async ({page})=>{
+    const {default:ejs}=await import('ejs');
+    const {placeStates}=await import('../backend-functions/regionalPlaces.js');
+    const html=await ejs.renderFile('views/places.ejs',{q:'Melbourne',state:'VIC',placeStates,result:{places:[{id:'VIC_102000',label:'Melbourne, VIC',feature:'LOCALITY',LATITUDE:-37.82429,LONGITUDE:144.97399}],truncated:false},message:null});
+    await page.route('**/places-preview-test',route=>route.fulfill({contentType:'text/html',body:html}));
+    await page.goto('/places-preview-test');
+    await expect(page.getByRole('heading',{name:'Explore the climate where you live.'})).toBeVisible();
+    await expect(page.getByLabel('Town or suburb')).toHaveValue('Melbourne');
+    await expect(page.getByLabel('State or territory')).toHaveValue('VIC');
+    await expect(page.getByRole('button',{name:'Find places'})).toBeVisible();
+    await expect(page.getByRole('link',{name:/Melbourne, VIC/})).toHaveAttribute('href','/data-overview?place=VIC_102000');
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBeTruthy();
+});

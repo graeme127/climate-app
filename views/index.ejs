@@ -25,6 +25,7 @@
                 <button class="button-primary" id="get-address" type="submit" disabled>Explore my climate</button>
             </div>
             <p class="search-status" id="address-status" role="status" aria-live="polite"><% if (localPreview) { %>Design preview only. <a href="https://www.myclimate.com.au/">Search a real address on the live site.</a><% } else { %><%= demoMode ? 'Live address search is disabled in demo mode.' : 'Choose an address from the suggested results.' %><% } %></p>
+            <% if(typeof placesMode!=='undefined' && placesMode && !localPreview){ %><a class="sky-region-link" href="/places">Outside NSW? Explore by town or suburb →</a><% } %>
             <noscript><p>Address search requires JavaScript. Enable JavaScript to find your home.</p></noscript>
         </form>
         <h1 id="home-heading">Climate projections for your home</h1>
@@ -35,7 +36,7 @@
         <article class="sky-feature"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 26h24a7 7 0 0 0 0-14 12 12 0 0 0-22-3 8.5 8.5 0 0 0-2 17Z"/><path d="m15 32-3 6m13-6-3 6m13-6-3 6"/></svg><h2>Understand rainfall</h2><p>See whether your area may become wetter or drier.</p></article>
         <article class="sky-feature"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M25 4c2 10-10 15-10 24-4-2-4-6-4-8C0 32 11 44 24 44c16 0 22-15 11-26-1 5-3 7-6 8 2-8 1-16-4-22Z"/><path d="M24 28c1 5-6 7-6 11a6 6 0 0 0 12 0c0-4-4-6-6-11Z"/></svg><h2>Explore bushfire weather</h2><p>Learn how fire weather may change and check local maps where available.</p></article>
     </section>
-    <p class="sky-coverage"><strong><%= nationalMode ? 'Australian addresses' : 'Currently available for NSW addresses' %></strong><span aria-hidden="true"> · </span>Regional climate information, not a property assessment.</p>
+    <p class="sky-coverage"><strong><%= nationalMode ? 'Australian addresses' : 'NSW street-address reports' %></strong><span aria-hidden="true"> · </span>Regional climate information, not a property assessment.</p>
 </main>
 <footer class="sky-footer"><nav aria-label="Footer"><a href="/about">About</a><a href="/climate-science">The science</a><a href="/actions">What can I do?</a></nav></footer>
 <script>autocompleteAddress('address-search');</script>

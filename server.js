@@ -12,9 +12,10 @@ import { route as evidence } from './routes/evidence.js';
 import { route as addressSearch } from './routes/address-search.js';
 import { route as meilisearchKey } from './routes/meilisearch-api-key.js';
 import { route as voteCountJson } from './routes/vote-counts.js';
+import { createPlacesRouter } from './routes/places.js';
 import { route as climateKeyMessages } from './routes/climate-key-messages.js';
 
-export function createApp({ climateClient } = {}) {
+export function createApp({ climateClient, placeClient } = {}) {
     const app = express();
     const root = path.dirname(fileURLToPath(import.meta.url));
     app.disable('x-powered-by');
@@ -27,7 +28,8 @@ export function createApp({ climateClient } = {}) {
     app.use(express.static(path.join(root, 'public'), { maxAge: '1h', etag: true }));
     app.get('/healthz', (_req, res) => res.json({ status: 'ok', mode: process.env.USETESTDATA === 'true' ? 'demo' : 'live' }));
     app.use('/', index);
-    app.use('/data-overview', (req, res, next) => { res.set('Cache-Control', 'private, no-store'); next(); }, createDataOverviewRouter({climateClient}));
+    app.use('/data-overview', (req, res, next) => { res.set('Cache-Control', 'private, no-store'); next(); }, createDataOverviewRouter({climateClient,placeClient}));
+    app.use('/places',createPlacesRouter({placeClient}));
     app.use('/about', about);
     app.use('/evidence', evidence);
     app.get('/climate-science', (_req, res) => res.render('climate-science'));

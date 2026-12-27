@@ -411,3 +411,20 @@ header{background:#fff}
 @media(max-width:850px){.hazard-findings{grid-template-columns:1fr}.hazard-finding{padding:13px 15px}.hazard-finding>div{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}}
 @media(max-width:560px){.hazard-screening{padding:17px 13px}.coastal-hazards{padding:12px 9px}.coastal-hazards th:first-child{width:30%;padding-left:3px}.coastal-hazards td .hazard-label{font-size:.67rem;overflow-wrap:anywhere}.coastal-hazards thead small{font-size:.61rem}.coastal-header label{width:100%}.coastal-header select{width:100%;margin:5px 0 0}.hazard-results-head{margin-top:19px}}
 @media print{#hazard-load,#hazard-pathway,#hazard-privacy{display:none}.hazard-screening{break-inside:avoid}.hazard-findings{grid-template-columns:repeat(3,minmax(0,1fr))}.hazard-finding{break-inside:avoid}.coastal-hazards{break-inside:avoid}.hazard-official{display:none}}
+
+/* The regional preview is deliberately distinct from the street-address form. */
+.sky-region-link{display:inline-block;margin-top:5px;font-size:.88rem;font-weight:600;color:#fff;text-underline-offset:3px;text-shadow:0 1px 5px rgba(0,35,70,.5)}
+.places-page{max-width:880px}
+.places-page .back-link{display:inline-block;margin-bottom:1.8rem}
+.places-search{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,.55fr) auto;align-items:end;gap:12px;margin:2rem 0;padding:24px;border:1px solid #dce3e9;border-radius:18px;background:#fff;box-shadow:0 8px 32px rgba(30,55,80,.06)}
+.places-search label{display:block;font-size:.85rem;font-weight:650;margin-bottom:7px}
+.places-search input,.places-search select{width:100%;min-width:0;min-height:48px;border:1px solid #bac8d3;border-radius:9px;padding:10px 12px;font:inherit;color:inherit;background:#fff}
+.places-search button{min-height:48px;white-space:nowrap}
+.places-search p{grid-column:1/-1;margin:0;font-size:.82rem;color:#536576}
+.places-results ul{list-style:none;padding:0;margin:16px 0 28px;border:1px solid #dce3e9;border-radius:14px;overflow:hidden}
+.places-results li+li{border-top:1px solid #e1e8ed}
+.places-results a{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;text-decoration:none;color:inherit;background:#fff}
+.places-results a:hover,.places-results a:focus-visible{background:#eff7fc}
+.places-results small{display:block;color:#536576;margin-top:4px;font-size:.8rem}
+.places-results a>span{color:#246a99;font-size:1.3rem}
+@media(max-width:640px){.places-search{grid-template-columns:1fr;padding:16px}.places-search button{width:100%}.places-search p{grid-column:auto}}

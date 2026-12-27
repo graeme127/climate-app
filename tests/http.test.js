@@ -80,3 +80,29 @@ test('national mode routes the exact address, horizon and pathway without NSW-on
         await Promise.all([new Promise(resolve=>server.close(resolve)),new Promise(resolve=>fixtureServer.close(resolve))]);
     }
 });
+
+test('regional place preview is separately labelled and never exposes property or NSW-only features', {skip: !appModule && !process.env.CI ? 'Application dependencies not installed' : false}, async()=>{
+    const {nationalClimateFixture}=await import('./national-fixture.js');
+    const previous={ENABLE_REGIONAL_PLACES:process.env.ENABLE_REGIONAL_PLACES,USETESTDATA:process.env.USETESTDATA};
+    Object.assign(process.env,{ENABLE_REGIONAL_PLACES:'true',USETESTDATA:'false'});
+    const place={id:'VIC_102000',label:'Melbourne, VIC',state:'VIC',feature:'LOCALITY',LATITUDE:-37.82429,LONGITUDE:144.97399};
+    const placeClient={search:async()=>({places:[place],truncated:false}),get:async()=>place};
+    const server=appModule.createApp({climateClient:nationalClimateFixture,placeClient}).listen(0,'127.0.0.1');
+    try{
+        await new Promise((resolve,reject)=>{server.once('listening',resolve);server.once('error',reject);});
+        const base='http://127.0.0.1:'+server.address().port;
+        assert.match(await (await fetch(base)).text(),/Outside NSW\? Explore by town or suburb/);
+        const search=await fetch(base+'/places?q=Melbourne&state=VIC');
+        assert.equal(search.status,200);assert.match(await search.text(),/data-overview\?place=VIC_102000/);
+        assert.equal((await fetch(base+'/places?q=123+Melbourne')).status,400);
+        const response=await fetch(base+'/data-overview?place=VIC_102000&horizon=late&scenario=rcp85');
+        assert.equal(response.status,200);const html=await response.text();
+        assert.match(html,/Regional climate outlook · Preview/);assert.match(html,/Melbourne, VIC/);assert.match(html,/place=VIC_102000&amp;horizon=mid&amp;scenario=rcp85/);
+        assert.match(html,/Regional outlook only/);assert.match(html,/Annual rainfall/);
+        assert.doesNotMatch(html,/id="nsw-projections"|id="hazard-screening"|id="location-map"|id="mp-generate"|Property climate report/);
+        assert.equal((await fetch(base+'/data-overview?place=VIC_102000&address=demo')).status,400);
+        process.env.ENABLE_REGIONAL_PLACES='false';
+        assert.equal((await fetch(base+'/places')).status,404);
+        assert.equal((await fetch(base+'/data-overview?place=VIC_102000')).status,400);
+    }finally{for(const [key,val] of Object.entries(previous)){if(val===undefined)delete process.env[key];else process.env[key]=val;}await new Promise(resolve=>server.close(resolve));}
+});

@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="en">
+<head><%- include('partials/head', {pageTitle:'Australia-wide climate outlook'}) %></head>
+<body><header><%- include('partials/navbar') %></header>
+<main id="main-content" class="content-page places-page">
+  <a href="/" class="back-link">← Search a street address in NSW</a>
+  <p class="eyebrow">Australia-wide · Regional preview</p>
+  <h1>Explore the climate where you live.</h1>
+  <p class="lead">See how temperatures, hot days and rainfall could change in your town or suburb.</p>
+  <form class="places-search" method="get" action="/places">
+    <div><label for="place-name">Town or suburb</label><input id="place-name" type="search" name="q" value="<%= q %>" maxlength="80" minlength="2" required autocomplete="off" placeholder="e.g. Melbourne"></div>
+    <div><label for="place-state">State or territory</label><select name="state" id="place-state"><option value="">All Australia</option><% placeStates.forEach(s=>{ %><option value="<%= s %>" <%= state===s?'selected':'' %>><%= s %></option><% }) %></select></div>
+    <button type="submit" class="button-primary">Find places</button>
+    <p>Enter a public place name only, not your street address.</p>
+  </form>
+  <% if(message){ %><p class="notice" role="alert"><%= message %></p><% } %>
+  <% if(result){ %>
+    <section aria-label="Search results" class="places-results">
+      <% if(!result.places.length){ %><h2>No matching places</h2><p>Try another spelling or choose a different state.</p>
+      <% }else{ %><h2>Choose your location</h2><% if(result.truncated){ %><p>More places may match. Enter a longer name or select your state.</p><% } %>
+      <ul><% result.places.forEach(place=>{ %><li><a href="/data-overview?place=<%= encodeURIComponent(place.id) %>"><div><strong><%= place.label %></strong><small><%= place.feature.toLowerCase().replace(/^./,c=>c.toUpperCase()) %> · approx. <%= Math.abs(place.LATITUDE).toFixed(2) %>°S, <%= place.LONGITUDE.toFixed(2) %>°E</small></div><span aria-hidden="true">→</span></a></li><% }) %></ul><% } %>
+    </section>
+  <% } %>
+  <div class="method-note"><h2>About this preview</h2><p>Reports use a representative locality point and the regional climate grid, not the conditions at an individual property. Property-specific hazard maps and electoral records are not included in this preview. NSW property searches remain available on the homepage.</p><p>Place data: <a href="https://www.ga.gov.au/scientific-topics/national-location-information/geography/place-names">Composite Gazetteer of Australia</a>, Geoscience Australia © Commonwealth of Australia, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Display names and records are filtered for this search.</p></div>
+</main><footer><%- include('partials/footer') %></footer></body></html>
