@@ -19,17 +19,34 @@
                 <span><i class="rating-dot rating-little"></i>Little</span>
                 <span><i class="rating-dot rating-moderate"></i>Moderate</span>
                 <span><i class="rating-dot rating-large"></i>Large</span>
+                <details class="summary-key-info">
+                    <summary aria-label="About the colour key" title="About the colour key">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.7" r=".9" fill="currentColor" stroke="none"/></svg>
+                    </summary>
+                    <div class="summary-key-panel">
+                        <h3>What do the colours mean?</h3>
+                        <p>The colours compare the size of a projected change with how much that climate measure normally varies from year to year.</p>
+                        <dl>
+                            <div><dt><i class="rating-dot rating-little" aria-hidden="true"></i>Little</dt><dd>Less than half the usual year-to-year variation.</dd></div>
+                            <div><dt><i class="rating-dot rating-moderate" aria-hidden="true"></i>Moderate</dt><dd>Half to less than the usual year-to-year variation.</dd></div>
+                            <div><dt><i class="rating-dot rating-large" aria-hidden="true"></i>Large</dt><dd>At least as big as the usual year-to-year variation.</dd></div>
+                        </dl>
+                        <p><strong>Grey</strong> = observed baseline. An outlined point means a change cannot be rated; a dash means data are missing.</p>
+                        <p>Both increases and decreases can be large changes. These are indicative changes in regional climate, not ratings of property safety or model confidence.</p>
+                        <a href="#colour-method">Read the full methodology →</a>
+                    </div>
+                </details>
             </div>
             <% const ratingLabels={reference:'Baseline',little:'Little',moderate:'Moderate',large:'Large',unrated:'Not rated',missing:'No data'}; %>
             <table aria-label="Regional climate outlook by period">
                 <thead><tr><th scope="col">Climate</th><% propertySummary.columns.forEach(col => { %><th scope="col"><%= col.label %><small><%= col.range %></small></th><% }) %></tr></thead>
-                <tbody><% scenario.rows.forEach(row => { %><tr class="summary-<%= row.key %>"><th scope="row"><%= row.label %><small><%= row.unit %></small></th><% row.values.forEach((value,i) => { %><td class="summary-cell rating-<%= row.ratings[i] %>"><span class="summary-point" aria-hidden="true"></span><strong><%= value %></strong><% if(i!==0 || !row.observedYears) { %><small class="summary-rating-label"><%= ratingLabels[row.ratings[i]] %></small><% } else { %><small><%= row.observedYears %></small><% } %></td><% }) %></tr><% }) %></tbody>
+                <tbody><% scenario.rows.forEach(row => { %><tr class="summary-<%= row.key %>"><th scope="row"><%= row.label %><small><%= row.unit %></small></th><% row.values.forEach((value,i) => { %><td class="summary-cell rating-<%= row.ratings[i] %>"><span class="summary-point" aria-hidden="true"></span><strong><%= value %></strong><span class="sr-only"> · <%= ratingLabels[row.ratings[i]] %></span><% if(i===0 && row.observedYears) { %><small><%= row.observedYears %></small><% } %></td><% }) %></tr><% }) %></tbody>
             </table>
         </div>
     </div>
     <% }) %>
     <div class="summary-footnote">
-        <p><%= demo ? 'Illustrative regional data only.' : 'Colours show the size of projected regional change, not property safety.' %> <a href="#colour-method">How colours are calculated</a>.</p>
+        <p><%= demo ? 'Illustrative regional data only.' : 'Colours show the size of projected regional change, not property safety.' %></p>
         <% if (coverage.planning) { %><a href="#hazard-screening">Check local hazards →</a><% if (coverage.narclim) { %><a href="#nsw-projections">Explore the newer NSW projections →</a><% } %><% } else if (!demo) { %><a href="#local-planning">Check local property hazards →</a><% } %>
     </div>
 </section>

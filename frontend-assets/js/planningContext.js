@@ -24,7 +24,7 @@
         button.addEventListener('click', async () => {
             button.disabled = true;
             button.textContent = 'Checking map…';
-            show('idle', 'Checking official map', 'Retrieving the current mapped designation.');
+            show('idle', 'Checking official map', 'Checking what the official map shows at this location.');
             try {
                 const response = await fetch('/api/planning-context', {
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -34,9 +34,9 @@
                 const payload = await response.json();
                 if (!response.ok) throw new Error('Unavailable');
                 if (payload.status === 'mapped' && Array.isArray(payload.matches) && payload.matches.length) {
-                    show('mapped', 'Mapped designation at this point', 'The selected point intersects the NSW bushfire-prone land layer.', payload.matches, payload.accessed);
+                    show('mapped', 'Shown on the map', 'The NSW Rural Fire Service map shows bushfire-prone land at this location.', payload.matches, payload.accessed);
                 } else if (payload.status === 'no-match') {
-                    show('no-match', 'No mapped intersection returned', 'This does not establish that the property is outside a designation or safe from bushfire. Check the whole lot with your council.', [], payload.accessed);
+                    show('no-match', 'Not shown on the map', 'Bushfire-prone land is not shown at this location. Other parts of the property may still be affected. Check with your council.', [], payload.accessed);
                 } else if (payload.status === 'outside-area') {
                     show('idle', 'Outside the NSW map search area', 'Check the current planning maps from your state or local council.');
                 } else { throw new Error('Unavailable'); }

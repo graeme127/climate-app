@@ -33,15 +33,15 @@ document.addEventListener('DOMContentLoaded',()=>{
                 const level=has('heat-rating','high')?'high':'moderate';
                 hazards.push('The selected neighbourhood has a '+level+' relative heat vulnerability rating in the NSW 2022 index.');
             }
-            if(has('flood-rating','mapped'))hazards.push('The selected point intersects a mapped NSW flood planning designation.');
-            if(has('bushfire-rating','mapped'))hazards.push('The selected point intersects mapped NSW bushfire-prone land.');
+            if(has('flood-rating','mapped'))hazards.push('The NSW flood planning map shows this location within an identified flood planning area.');
+            if(has('bushfire-rating','mapped'))hazards.push('The NSW Rural Fire Service map shows bushfire-prone land at this location.');
             const coastalPath=document.getElementById('hazard-pathway')?.value==='585'?'SSP5-8.5':'SSP2-4.5';
-            for(const [key,label] of [['estuary','tidal inundation'],['erosion','coastal erosion']]){
+            for(const [key,label] of [['estuary','tidal flooding'],['erosion','coastal erosion']]){
                 const dates=[['baseline','2020'],['mid','2050'],['late','2100']].filter(([period])=>has(key+'-'+period,'mapped')).map(([,year])=>year);
-                if(dates.length)hazards.push('The selected point intersects the NSW mapped '+label+' extent for '+dates.join(', ')+' ('+coastalPath+' for future years; 2020 is the baseline).');
+                if(dates.length)hazards.push('NSW maps show possible '+label+' at this location for '+dates.join(', ')+' ('+coastalPath+' for future years; 2020 is the baseline).');
             }
         }
-        const mappedText=hazards.length?'\n\nThe government map checks I ran also indicate:\n'+hazards.map(h=>'• '+h).join('\n')+'\nThese are mapped designations or neighbourhood indicators, not estimates of risk or damage at a building.':'';
+        const mappedText=hazards.length?'\n\nThe government map checks I ran also indicate:\n'+hazards.map(h=>'• '+h).join('\n')+'\nThese maps and neighbourhood ratings do not estimate risk or damage to a particular building.':'';
         draft.value='Dear Member of Parliament,\n\nI am writing to ask about the implications of climate change for our community. I have been looking at Climometer’s regional climate projections.'
             +(findings.length?' For the '+scenarioLabel+', the report indicates:\n\n'+findings.map(f=>'• '+f).join('\n')+'\n\nThese are regional climate projections, not predictions of damage at a particular property.':' The available report does not have sufficient comparable projections to quantify local changes.')
             +mappedText+'\n\nCould you explain your position on reducing greenhouse gas emissions and what policies you support for preparing our community for changing climate conditions? I would appreciate details of your past voting record and planned actions, as well as where constituents can find reliable local hazard information.\n\nThank you for your time.\n\nKind regards,\n[Your name]';

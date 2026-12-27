@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(!section||!button)return;
     const get=id=>document.getElementById('hazard-'+id);
     let report=null;
-    const labels={'mapped':'Mapped','no-match':'No mapped intersection','not-rated':'Not rated','unavailable':'Unavailable','outside-area':'Outside coverage',low:'Low',moderate:'Moderate',high:'High'};
+    const labels={'mapped':'Shown on map','no-match':'Not shown','not-rated':'Not rated','unavailable':'Unavailable','outside-area':'Outside map area',low:'Low',moderate:'Moderate',high:'High'};
     const normalize=status=>Object.hasOwn(labels,status)?status:'unavailable';
     const list=values=>[...new Set(values.filter(v=>typeof v==='string'&&v.trim()))];
     function label(element,status){
@@ -18,18 +18,18 @@ document.addEventListener('DOMContentLoaded',()=>{
         if(mapped.length){
             const future=states[0]==='no-match'&&states.slice(1).includes('mapped');
             const text=future
-                ? name+': this point intersects a future mapped extent ('+mapped.join(', ')+') but not the 2020 map.'
-                : name+': this point intersects the mapped extent for '+mapped.join(', ')+'.';
+                ? name+': shown at this location on future maps ('+mapped.join(', ')+'), but not on the 2020 map.'
+                : name+': shown at this location on the maps for '+mapped.join(', ')+'.';
             return text+(missing.length?' Map results are unavailable for '+missing.join(', ')+'.':'');
         }
-        if(missing.length===3)return name+': no usable map result for the selected years.';
-        if(missing.length)return name+': no intersection in the returned maps; results are unavailable for '+missing.join(', ')+'.';
-        return name+': no intersection in the three selected map layers. This is not evidence of safety.';
+        if(missing.length===3)return name+': no map information is available for the selected years.';
+        if(missing.length)return name+': not shown on the available maps; map results are unavailable for '+missing.join(', ')+'.';
+        return name+': not shown at this location on any of the three maps. This does not mean the property is safe.';
     }
     function showCoast(){
         if(!report)return;
         const scenario=get('pathway').value==='585'?'585':'245';
-        for(const [key,name] of [['estuary','Tidal inundation'],['erosion','Coastal erosion']]){
+        for(const [key,name] of [['estuary','Tidal flooding'],['erosion','Coastal erosion']]){
             const states=['baseline','mid','late'].map(p=>{
                 const status=normalize(report[key]?.[p==='baseline'?p:p+scenario]?.status);
                 // A coastal result is an intersection state, never a severity rating.
@@ -47,25 +47,25 @@ document.addEventListener('DOMContentLoaded',()=>{
         const heatRated=h.status==='rated'&&['low','moderate','high'].includes(h.level)&&Number.isInteger(h.category)&&h.category>=1&&h.category<=5;
         label(get('heat-rating'),heatRated?h.level:h.status==='rated'?'unavailable':h.status);
         get('heat-detail').textContent=heatRated
-            ? 'The neighbourhood has '+h.level+' relative heat vulnerability (category '+h.category+' of 5). This is not a home temperature or future rating.'
+            ? 'The neighbourhood has '+h.level+' heat vulnerability compared with other areas (category '+h.category+' of 5). This is not a measure of temperature inside the home or future heat risk.'
             : 'A neighbourhood heat rating was not returned. Coverage is limited to Greater Sydney and rated areas.';
         label(get('flood-rating'),f.status);
         const classes=list(Array.isArray(f.classes)?f.classes:[]);
         get('flood-detail').textContent=f.status==='mapped'
-            ? 'This point intersects a mapped flood planning designation'+(classes.length?': '+classes.join(' · '):'')+'. Check the latest council mapping.'
-            : f.status==='no-match'?'No intersection was found in the selected state flood planning layer. Check current council maps for gaps or updates.':'The flood planning check is unavailable for this location; consult the council.';
+            ? 'This location is within an area identified on the NSW flood planning map'+(classes.length?': '+classes.join(' · '):'')+'. Check the latest council mapping.'
+            : f.status==='no-match'?'The NSW map does not show a flood planning area at this location. Check current council maps for gaps or updates.':'The flood planning check is unavailable for this location; consult the council.';
         const designations=Array.isArray(f.designations)?f.designations:[];
         const instruments=list(designations.map(d=>d?.instrument));
         const dates=list(designations.map(d=>d?.currency)).sort();
         get('flood-source').textContent=f.status==='mapped'
-            ? [instruments.join(' · '),dates.length?'Map record currency: '+dates.join(', '):''].filter(Boolean).join(' · ')
+            ? [instruments.join(' · '),dates.length?'Map record date: '+dates.join(', '):''].filter(Boolean).join(' · ')
             : '';
         label(get('bushfire-rating'),b.status);
         const matches=Array.isArray(b.matches)?b.matches:[];
         const categories=list(matches.map(m=>m?.category));
         get('bushfire-detail').textContent=b.status==='mapped'
-            ? 'This point intersects mapped bushfire-prone land'+(categories.length?': '+categories.join(' · '):'')+'. Confirm the whole lot with the RFS.'
-            : b.status==='no-match'?'No intersection was found in the NSW RFS layer. This does not establish that the whole lot is outside bushfire-prone land.':'The bushfire planning check is unavailable for this location; consult the official RFS map.';
+            ? 'The NSW Rural Fire Service map shows bushfire-prone land at this location'+(categories.length?': '+categories.join(' · '):'')+'. Check the whole property with the Rural Fire Service.'
+            : b.status==='no-match'?'Bushfire-prone land is not shown at this location on the NSW map. Other parts of the property may still be affected.':'The bushfire planning check is unavailable for this location; consult the official RFS map.';
         const updates=list(matches.map(m=>m?.updated)).sort();
         get('bushfire-source').textContent=b.status==='mapped'&&updates.length?'Map record updated: '+updates.join(', '):'';
         get('accessed').textContent=data.accessed?'Maps checked '+data.accessed:'';
@@ -73,7 +73,7 @@ document.addEventListener('DOMContentLoaded',()=>{
         get('privacy').hidden=true;
         const states=[h.status,f.status,b.status,...Object.values(data.estuary||{}).map(x=>x?.status),...Object.values(data.erosion||{}).map(x=>x?.status)];
         const usable=states.some(s=>['rated','mapped','no-match','not-rated'].includes(s));
-        get('status').textContent=!usable?'No usable map results were returned. Try again later or use the official links below.'
+        get('status').textContent=!usable?'No map information is available right now. Try again later or use the official links below.'
             : states.some(s=>!s||['unavailable','outside-area'].includes(s))?'Some map results are unavailable. Missing results are not treated as safe.':'';
     }
     get('pathway').addEventListener('change',showCoast);

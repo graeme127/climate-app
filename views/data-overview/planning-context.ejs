@@ -5,24 +5,24 @@
     </div>
     <div class="planning-grid">
         <article class="planning-card">
-            <div class="planning-card-title"><div><h3>Bushfire-prone land</h3><p>NSW Rural Fire Service · planning designation</p></div></div>
+            <div class="planning-card-title"><div><h3>Bushfire-prone land</h3><p>NSW Rural Fire Service · official map</p></div></div>
             <div class="planning-result" id="planning-result" data-state="idle" role="status" aria-live="polite">
                 <strong id="planning-state"><%= demo ? 'Available for a selected NSW address' : 'Not checked yet' %></strong>
-                <p id="planning-description"><%= demo ? 'Search an address to check the mapped designation at that location.' : 'Check whether this location point intersects mapped bushfire-prone land.' %></p>
+                <p id="planning-description"><%= demo ? 'Search an address to see what the official bushfire map shows.' : 'Check whether the official map shows bushfire-prone land at this location.' %></p>
                 <ul id="planning-matches" hidden></ul>
                 <p id="planning-accessed" class="planning-accessed" hidden></p>
             </div>
-            <% if (!demo) { %><button type="button" id="planning-load" class="button-secondary">Check bushfire designation</button><p class="planning-privacy">Sends only the location coordinates to the NSW Government map service via Climometer.</p><% } %>
-            <p>One point may miss a designation elsewhere on the lot. This is not a fire risk assessment.</p>
+            <% if (!demo) { %><button type="button" id="planning-load" class="button-secondary">Check bushfire map</button><p class="planning-privacy">Sends only the location coordinates to the NSW Government map service via Climometer.</p><% } %>
+            <p>The map is checked at one location, not across the whole property. This is not a fire risk assessment.</p>
             <a href="https://www.rfs.nsw.gov.au/plan-and-prepare/building-on-bush-fire-prone-land/bush-fire-prone-land/check-bfpl">Open the official RFS property checker</a>
         </article>
         <article class="planning-card">
             <div class="planning-card-title"><div><h3>Flood planning</h3><p>Local council · flood studies and planning maps</p></div></div>
-            <div class="planning-result" data-state="idle"><strong>Check with your local council</strong><p>Flood extents and planning designations depend on local studies. Statewide data can omit newer council information.</p></div>
+            <div class="planning-result" data-state="idle"><strong>Check with your local council</strong><p>The areas shown on flood maps depend on local studies. Statewide data can omit newer council information.</p></div>
             <p>Annual rainfall projections do not tell you whether a property will flood. Ask your council about current flood mapping and planning controls.</p>
             <a href="https://flooddata.ses.nsw.gov.au/">Find flood studies in NSW</a>
         </article>
     </div>
     <div class="planning-next"><div><h3>Buying, renovating or building?</h3><p>Confirm planning constraints for the whole lot with a Section 10.7 certificate from the relevant NSW council.</p></div><a class="button-secondary" href="https://www.planning.nsw.gov.au/for-homeowners/post-consent-certificates/online-section-10-7-planning-certificate-service">Planning certificate guide</a></div>
-    <details class="planning-source"><summary>Map source and limitations</summary><p>Source: NSW Rural Fire Service, <a href="https://www.data.nsw.gov.au/data/dataset/nsw-bush-fire-prone-land">NSW Bush Fire Prone Land</a> (CC BY). A point intersection uses the selected coordinates rather than cadastral boundaries. A missing intersection cannot establish that land is safe or outside a designation. Map data may change; confirm current status with your council. Flood planning is a referral, not a spatial assessment.</p></details>
+    <details class="planning-source"><summary>Map source and limitations</summary><p>Source: NSW Rural Fire Service, <a href="https://www.data.nsw.gov.au/data/dataset/nsw-bush-fire-prone-land">NSW Bush Fire Prone Land</a> (CC BY). The check uses one location, not the entire property boundary. A hazard not shown on this map does not mean the property is safe. Maps may change; confirm the current information with your council. Flood information links to council studies rather than assessing the property.</p></details>
 </section>
