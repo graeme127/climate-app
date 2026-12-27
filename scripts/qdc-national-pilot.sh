@@ -59,9 +59,14 @@ assert valid.sum()>100000
 ij=np.argwhere(valid); rng=np.random.default_rng(20261228+year)
 chosen=ij[rng.choice(len(ij),size=20,replace=False)]
 with ExitStack() as stack:
-    a,b,c=[stack.enter_context(xr.open_dataset(v+'.nc'))[v] for v in ('tasmin','tasmax','pr')]
+    a,b,c=[stack.enter_context(xr.open_dataset(v+'.nc',cache=False))[v] for v in ('tasmin','tasmax','pr')]
+    # Read each NetCDF array once; avoid decompressing all daily map chunks
+    # for every independently checked point. Memory is bounded as in the worker.
+    expected=3*a.size*4
+    assert expected<=6*1024**3
+    data_arrays=tuple(np.asarray(d.transpose('time','lat','lon').values,dtype='float32') for d in (a,b,c))
     for i,j in chosen:
-        x,y,z=(np.asarray(d.isel(lat=int(i),lon=int(j)).values,dtype='float64') for d in (a,b,c))
+        x,y,z=(np.asarray(d[:,int(i),int(j)],dtype='float64') for d in data_arrays)
         for arr,d in [(x,a),(y,b)]:
             if d.units in ('K','kelvin'):arr-=273.15
         if c.units in ('kg m-2 s-1','kg m**-2 s**-1'):z*=86400
@@ -83,7 +88,15 @@ for k in names:
     hi[mask]=np.searchsorted(ordered,v,'right')/len(v)
     ranks[k+'_lower']=lo; ranks[k+'_upper']=hi
 np.savez_compressed('grid-cell-percentile.npz',lat=out['lat'],lon=out['lon'],metadata=json.dumps({'source':meta,'reference':'all valid model-grid cells, unweighted; single model-year; raw index percentiles, not risk or property ranks','rank_interval':'fraction strictly below to fraction at or below','valid_cells':counts}),**ranks)
-report={'year':year,'valid_cells':counts,'all_metrics_valid_cells':int(valid.sum()),'independent_cells_verified':len(chosen),'grid_shape':list(valid.shape),'data_provenance':meta,'status':'validated annual pilot; not a climatology'}
+# Report coverage reasons, not an inference that every valid cell is land.
+lo,hi,rain=data_arrays
+paired_missing=(~np.isfinite(lo)|~np.isfinite(hi)).any(axis=0)
+offset_a=-273.15 if a.units in ('K','kelvin') else 0.
+offset_b=-273.15 if b.units in ('K','kelvin') else 0.
+inconsistent=((lo+offset_a)>(hi+offset_b)).any(axis=0)
+rain_missing=(~np.isfinite(rain)|(rain<0)).any(axis=0)
+quality={'grid_cells':int(valid.size),'temperature_cells_with_missing_days':int(paired_missing.sum()),'temperature_cells_with_inconsistent_pairs':int(inconsistent.sum()),'rain_cells_with_missing_or_negative_days':int(rain_missing.sum()),'note':'No land-area or address mask applied; all valid model-grid cell percentiles are a provisional technical statistic.'}
+report={'year':year,'coverage_quality':quality,'valid_cells':counts,'all_metrics_valid_cells':int(valid.sum()),'independent_cells_verified':len(chosen),'grid_shape':list(valid.shape),'data_provenance':meta,'status':'validated annual pilot; not a climatology'}
 Path('validation.json').write_text(json.dumps(report,indent=2)+'\n')
 print(json.dumps(report))
 PY
