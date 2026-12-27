@@ -23,6 +23,27 @@ class ClimateGridTests(unittest.TestCase):
         np.testing.assert_allclose(temp,[[27.5,np.nan,np.nan,np.nan]],atol=1e-4,equal_nan=True)
         np.testing.assert_allclose(heat,[[366,366,np.nan,np.nan]],equal_nan=True)
         np.testing.assert_allclose(rain,[[732,732,np.nan,732]],atol=1e-4,equal_nan=True)
+    def test_extended_indicators_thresholds_monthly_leap(self):
+        lo=np.full((366,1,1),20.)
+        hi=np.full((366,1,1),40.)
+        rain=np.full((366,1,1),20.)
+        lo[0]=25.; rain[0]=50.
+        out=dict(zip(pilot.METRICS,pilot.annual_tile(lo,hi,rain,extended=True)))
+        self.assertEqual(out['very_hot_days'].item(),366)
+        self.assertEqual(out['warm_nights'].item(),366)
+        self.assertEqual(out['hot_nights'].item(),1)
+        self.assertEqual(out['heavy_rain_days'].item(),366)
+        self.assertEqual(out['very_heavy_rain_days'].item(),1)
+        self.assertEqual(out['maximum_daily_rain'].item(),50)
+        self.assertEqual(out['cooling_degree_days'].item(),366*8+2.5)
+        self.assertEqual(out['monthly_rainfall'][1].item(),580)
+        np.testing.assert_equal(out['monthly_rainfall'].sum(axis=0),out['rainfall'])
+        rain[0]=np.nan
+        out=dict(zip(pilot.METRICS,pilot.annual_tile(lo,hi,rain,extended=True)))
+        self.assertTrue(np.isnan(out['rainfall']).all())
+        self.assertTrue(np.isnan(out['monthly_rainfall'][0]).all())
+        self.assertEqual(out['monthly_rainfall'][1].item(),580)
+
     def test_missing_year_not_silently_annualised(self):
         with self.assertRaises(ValueError):
             pilot.annual_tile(*[np.ones((364,1,1))]*3)
