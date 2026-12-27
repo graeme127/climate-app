@@ -15,15 +15,17 @@
   <% } else { %><p>No verified voting record is available for this address in our local dataset. <a href="https://electorate.aec.gov.au/">Find your federal electorate and current MP</a>, then review their record on <a href="https://theyvoteforyou.org.au/">They Vote For You</a>.</p><% } %>
   <div class="mp-letter">
     <h3>Ask your MP about your local climate outlook.</h3>
-    <p>Prepare an editable message using the selected climate scenario, available regional projections and any mapped local hazards you have already checked. Your street address is not included automatically. Confirm the representative and their contact details before sending.</p>
+    <p>Prepare an editable message using the selected climate scenario, available regional projections and any mapped local hazards you have already checked. Each draft varies in wording; add your own concerns to make it personal. Your street address is not included automatically. Confirm the representative and their contact details before sending.</p>
     <button class="button-primary" type="button" id="mp-generate">Prepare my email</button>
     <div id="mp-draft-panel" hidden>
       <label for="mp-recipient">Current MP’s email (check their official contact page)</label>
       <input id="mp-recipient" type="email" autocomplete="off" placeholder="Enter verified email address">
       <p><a href="https://electorate.aec.gov.au/">Find current MP and electorate</a> · <a href="https://www.aph.gov.au/Senators_and_Members">Parliamentary contact directory</a></p>
+      <label for="mp-subject">Subject</label>
+      <input id="mp-subject" type="text" maxlength="200">
       <label for="mp-draft">Your email draft — edit or add known property hazards before sending</label>
       <textarea id="mp-draft" rows="12" spellcheck="true"></textarea>
-      <div class="page-actions"><button class="button-primary" type="button" id="mp-open-email">Open email draft</button><button type="button" class="button-secondary" id="mp-copy-email">Copy message</button></div>
+      <div class="page-actions"><button class="button-primary" type="button" id="mp-open-email">Open email draft</button><button type="button" class="button-secondary" id="mp-copy-email">Copy message</button><button type="button" class="button-secondary" id="mp-reword">Try different wording</button></div>
       <p id="mp-email-status" role="status" aria-live="polite"></p>
       <p class="policy-explainer">Nothing is sent automatically. Your message stays in your browser until you choose to open or copy the draft. No data is sent to the MP by Climometer.</p>
     </div>
