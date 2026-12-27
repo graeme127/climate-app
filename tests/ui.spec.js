@@ -215,7 +215,7 @@ test('MP draft includes only the selected regional summary and already mapped ha
     const panel=await ejs.renderFile('views/data-overview/report-actions.ejs',{mpData:null,voteSignals:[]});
     const mockSummary='<fieldset id="emission-selector"><input type="radio" value="rcp45" checked></fieldset><div class="summary-layout" data-scenario="rcp45"><ul class="summary-findings"><li>Average temperature could increase by 1°C.</li><li>Annual rainfall could not be compared with the observed climate.</li></ul></div>';
     const mockHazards='<div id="hazard-results"><span id="hazard-flood-rating" class="hazard-mapped">Mapped</span><span id="hazard-bushfire-rating" class="hazard-no-match">No mapped intersection</span></div>';
-    await page.route('**/mp-draft-test',route=>route.fulfill({contentType:'text/html',body:`<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/styles.min.css"><script src="/frontend-functions.min.js"></script></head><body><main class="report-main">${mockSummary}${mockHazards}${panel}</main></body></html>`}));
+    await page.route('**/mp-draft-test',route=>route.fulfill({contentType:'text/html; charset=utf-8',body:`<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/styles.min.css"><script src="/frontend-functions.min.js"></script></head><body><main class="report-main">${mockSummary}${mockHazards}${panel}</main></body></html>`}));
     await page.goto('/mp-draft-test');
     await expect(page.locator('#mp-draft-panel')).toBeHidden();
     await page.getByRole('button',{name:'Prepare my email'}).click();
