@@ -42,8 +42,8 @@ if ! python3 -m venv env; then
   python3 -m venv env
 fi
 timeout 600 env/bin/python -m pip install --quiet numpy scipy xarray netCDF4 h5netcdf cupy-cuda12x boto3
-curl -fsSL --proto '=https' --max-time 60 --max-filesize 2097152 -o climate-grid-pilot.py https://raw.githubusercontent.com/graeme127/climate-app/ddd9d1550620b7449f197b4000853d9b89403070/scripts/climate-grid-pilot.py
-echo 'eaba6324fcb62adb531322855a46c3365596cd9d6e96c712c100e8c3e7fa2faf  climate-grid-pilot.py' | sha256sum -c -
+curl -fsSL --proto '=https' --max-time 60 --max-filesize 2097152 -o climate-grid-pilot.py https://raw.githubusercontent.com/graeme127/climate-app/355da777577818039bbf5e29f238f044b9aa3d2d/scripts/climate-grid-pilot.py
+echo '50868f54cf9dc719b89189414a7cde415a2eaf3ecc8495d875e256da014a7fca  climate-grid-pilot.py' | sha256sum -c -
 cat > verify.py <<'PY'
 import sys, calendar, json, numpy as np, xarray as xr
 from pathlib import Path
@@ -100,7 +100,7 @@ for ((year=first_year; year<=last_year; year++)); do
     stat -c '%n %s bytes' "$var.nc"
   done
   sha256sum tasmin.nc tasmax.nc pr.nc > inputs.sha256
-  timeout 1200 env/bin/python climate-grid-pilot.py annual --tasmin tasmin.nc --tasmax tasmax.nc --pr pr.nc --source 'CSIRO QDC-CMIP6 AGCD 5km daily projections v20241104 https://researchdata.edu.au/application-ready-quantile-5km-grid/3651925' --model ACCESS-CM2 --scenario ssp245 --year "$year" --tile 128 --device gpu --output annual.npz
+  timeout 1200 env/bin/python climate-grid-pilot.py annual --tasmin tasmin.nc --tasmax tasmax.nc --pr pr.nc --source 'CSIRO QDC-CMIP6 AGCD 5km daily projections v20241104 https://researchdata.edu.au/application-ready-quantile-5km-grid/3651925' --model ACCESS-CM2 --scenario ssp245 --year "$year" --tile 128 --device gpu --preload --output annual.npz
   timeout 300 env/bin/python verify.py "$year" annual.npz
   sha256sum annual.npz grid-cell-percentile.npz validation.json > outputs.sha256
   for f in annual.npz grid-cell-percentile.npz inputs.sha256 outputs.sha256 validation.json; do
