@@ -15,9 +15,10 @@
     <% if (demo) { %><div class="notice sample-notice"><strong>Sample data only.</strong> The NSW outlook uses a saved central Sydney example; the earlier projections below use the repository’s stored illustrative data. Neither is an assessment for a specific property.</div><% } %>
     <% if (partial) { %><div class="notice"><strong><%= available ? 'Some regional climate data are incomplete.' : (outsideCoverage ? 'This location is outside the documented Indra climate grid.' : 'Regional climate records are currently unavailable.') %></strong> <%= available ? 'Available results are shown below. Missing observations or projections are never treated as zero.' : (coverage.narclim ? 'You can still request the independent NSW projections below.' : 'The Indra service may not return values at this location.') %></div><% } %>
     <nav class="report-jump" aria-label="Report sections">
-        <a href="#summary">Summary</a><% if (coverage.planning) { %><a href="#hazard-screening">Local hazards</a><% } %><% if (coverage.narclim) { %><a href="#nsw-projections">NSW climate outlook</a><% } %><a href="#regional-outlook">Model detail</a><% if (!demo && !coverage.placeLocation) { %><a href="#local-policy">What can I do?</a><% } %><a href="#methodology">Methodology</a>
+        <a href="#summary">Summary</a><% if (!coverage.placeLocation) { %><a href="#comparison">Compare</a><% } %><% if (coverage.planning) { %><a href="#hazard-screening">Local hazards</a><% } %><% if (coverage.narclim) { %><a href="#nsw-projections">NSW climate outlook</a><% } %><a href="#regional-outlook">Model detail</a><% if (!demo && !coverage.placeLocation) { %><a href="#local-policy">What can I do?</a><% } %><a href="#methodology">Methodology</a>
     </nav>
     <%- include('data-overview/property-summary') %>
+    <% if (!coverage.placeLocation) { %><%- include('data-overview/relative-comparison') %><% } %>
     <% if (coverage.planning) { %><%- include('data-overview/hazard-screening') %><% } %>
     <% if (coverage.narclim) { %><%- include('data-overview/narclim') %><% } %>
     <section id="regional-outlook" class="regional-outlook" aria-labelledby="scenario-title">
