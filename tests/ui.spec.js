@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test('homepage and sample report are responsive', async ({ page }, testInfo) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Climate projections for your home');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Your home. Your climate. Your future.');
     await expect(page.getByRole('link', { name: 'Climometer home' })).toHaveText('climometer');
     await expect(page.getByRole('button', { name: 'Explore my climate' })).toBeDisabled();
     const pin = page.locator('svg.search-pin');
@@ -148,6 +148,9 @@ test('national report responds to period changes and preserves the chosen pathwa
     });
     await page.goto('/data-overview?address=GAVIC12345');
     await expect(page.getByRole('heading',{name:'Example street',exact:true})).toBeVisible();
+    await expect(page.locator('#comparison')).toContainText('Comparisons are being prepared');
+    await expect(page.locator('#comparison details')).not.toHaveAttribute('open', '');
+    await expect(page.locator('#comparison [data-comparison-reading]')).toBeHidden();
     await expect(page.locator('.report-address-locality')).toHaveText('Melbourne VIC 3000');
     await expect(page.getByRole('heading',{name:'Explore regional climate projections'})).toBeVisible();
     await expect(page.getByRole('heading',{name:'Annual rainfall'})).toBeVisible();
@@ -265,6 +268,13 @@ test('MP draft includes only the selected regional summary and already mapped ha
     await expect(page.locator('#mp-draft')).not.toHaveValue(/bushfire-prone land|could not be compared/);
     await page.getByRole('button',{name:'Open email draft'}).click();
     await expect(page.locator('#mp-email-status')).toContainText('verified email address');
+    const firstDraft=await page.locator('#mp-draft').inputValue();
+    const firstSubject=await page.locator('#mp-subject').inputValue();
+    await page.getByRole('button',{name:'Try different wording'}).click();
+    expect(await page.locator('#mp-draft').inputValue()).not.toBe(firstDraft);
+    expect(await page.locator('#mp-subject').inputValue()).not.toBe(firstSubject);
+    await expect(page.locator('#mp-draft')).toHaveValue(/Average temperature could increase by 1°C/);
+    await expect(page.locator('#mp-draft')).toHaveValue(/NSW flood planning map shows this location within an identified flood planning area/);
     await page.locator('#mp-draft').fill('My own edited message');
     await page.getByRole('button',{name:'Prepare my email'}).click();
     await expect(page.locator('#mp-draft')).toHaveValue('My own edited message');
@@ -294,4 +304,20 @@ test('regional locality search is readable and actionable on mobile and desktop'
     await expect(page.getByRole('button',{name:'Find places'})).toBeVisible();
     await expect(page.getByRole('link',{name:/Melbourne, VIC/})).toHaveAttribute('href','/data-overview?place=VIC_102000');
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBeTruthy();
+});
+
+test('comparison preview changes geography and indicator without claiming a property ranking', async ({page}, testInfo) => {
+    await page.goto('/data-overview?address=demo');
+    const panel = page.locator('#comparison');
+    await expect(panel).toContainText('Illustrative example only');
+    await expect(panel.getByRole('radio', {name:'Australia'})).toBeChecked();
+    await expect(panel.locator('[data-comparison-reading]')).toContainText('9 in 10');
+    await panel.getByRole('radio', {name:'Suburb',exact:true}).check();
+    await expect(panel.locator('[data-comparison-reading]')).toContainText('3 in 10');
+    await expect(panel.locator('[data-comparison-ties]')).toContainText('7 in 10');
+    await panel.getByLabel('Climate indicator').selectOption('rain');
+    await expect(panel.locator('[data-comparison-reading]')).toContainText('heavy rain days');
+    await expect(panel.locator('[data-comparison-chart] .comparison-bar')).toHaveCount(12);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBeTruthy();
+    await panel.screenshot({path:testInfo.outputPath('comparison-preview.png')});
 });
