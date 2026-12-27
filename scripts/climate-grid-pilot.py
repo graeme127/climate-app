@@ -138,7 +138,7 @@ def annual(args):
         arrays = []
         provenance = []
         for path, var in zip((args.tasmin,args.tasmax,args.pr), ('tasmin','tasmax','pr')):
-            ds = stack.enter_context(xr.open_dataset(path, decode_times=True, mask_and_scale=True))
+            ds = stack.enter_context(xr.open_dataset(path, decode_times=True, mask_and_scale=True, cache=False))
             keys=('cmip6_source_id','cmip6_experiment_id','cmip6_variant_label','observation_id','projection_baseline','projection_period','projection_method','license')
             attrs={k:ds.attrs.get(k) for k in keys}
             if attrs['cmip6_source_id'] != args.model or attrs['cmip6_experiment_id'] != args.scenario:
@@ -166,10 +166,31 @@ def annual(args):
         shape=(a.sizes['lat'],a.sizes['lon'])
         fields={name:np.full(((12,)+shape if name=='monthly_rainfall' else shape),np.nan) for name in METRICS}
         start = time.perf_counter()
+        # Some NetCDF archives chunk by entire daily maps. Reading spatial tiles
+        # straight from each file may decompress the same chunks repeatedly.
+        # Preload once when the worker has explicitly budgeted enough memory;
+        # the actual GPU computation is still tiled.
+        preloaded=None
+        if args.preload:
+            estimate=3*len(dates)*int(np.prod(shape))*4
+            if estimate>6*1024**3:
+                raise MemoryError('Preloaded input exceeds the 6 GiB hard limit')
+            meminfo=Path('/proc/meminfo')
+            if meminfo.exists():
+                available=int(next(s.split()[1] for s in meminfo.read_text().splitlines() if s.startswith('MemAvailable:')))*1024
+                if available<estimate*1.5+2*1024**3:
+                    raise MemoryError('Not enough host memory for bounded full-grid preloading')
+            preloaded=tuple(np.asarray(d.values,dtype=np.float32) for d in (a,b,c))
+            print(json.dumps({'preloaded_input_bytes':sum(x.nbytes for x in preloaded),'preload_seconds':round(time.perf_counter()-start,2)}),flush=True)
+        tiles=0
         for i in range(0,a.sizes['lat'],args.tile):
             for j in range(0,a.sizes['lon'],args.tile):
                 sl = dict(lat=slice(i,i+args.tile),lon=slice(j,j+args.tile))
-                data = annual_tile(*(d.isel(**sl).values for d in (a,b,c)),xp=xp,extended=True,**offsets)
+                tile_data=tuple(x[:,sl['lat'],sl['lon']] for x in preloaded) if preloaded is not None else tuple(d.isel(**sl).values for d in (a,b,c))
+                data = annual_tile(*tile_data,xp=xp,extended=True,**offsets)
+                tiles+=1
+                if tiles%10==0:
+                    print(json.dumps({'tiles_completed':tiles,'elapsed_seconds':round(time.perf_counter()-start,2)}),flush=True)
                 for field, values in zip(fields.values(),data):
                     field[...,sl['lat'],sl['lon']] = values
         metadata = {'source':args.source,'model':args.model,'scenario':args.scenario,'year':year,
@@ -198,6 +219,7 @@ def main():
     run.add_argument('--year',required=True,type=int,choices=range(1900,2101))
     run.add_argument('--tile',type=int,default=64,choices=(16,32,64,128,256))
     run.add_argument('--device',choices=('cpu','gpu'),default='cpu')
+    run.add_argument('--preload',action='store_true',help='Preload verified daily inputs once into bounded host memory')
     args=parser.parse_args()
     if args.command=='benchmark':
         benchmark(args.tile,args.repeat,args.compare_gpu)
