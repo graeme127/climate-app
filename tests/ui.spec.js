@@ -192,6 +192,7 @@ test('local hazard screen loads by consent and preserves independent map states'
 
 test('optional science and action pages load local evidence and fit the viewport', async ({page}, testInfo)=>{
     await page.goto('/');
+    await page.locator('.sky-menu summary').click();
     await page.getByRole('navigation',{name:'Main navigation'}).getByText('The science').click();
     await expect(page.getByRole('heading',{name:'How do we know the climate is changing?'})).toBeVisible();
     await expect(page.locator('.science-figure img')).toHaveCount(2);
