@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><%- include('partials/head', { pageTitle: 'What can I do?' }) %></head>
+<body><header><%- include('partials/navbar') %></header>
+<main class="science-page action-page" id="main-content">
+    <div class="science-hero">
+        <h1>What can I do?</h1>
+        <p class="science-intro">Climate change is a global issue, but as individuals we can make choices about our representatives and where our retirement savings are invested.</p>
+    </div>
+    <div class="action-pathways">
+        <section class="action-path" id="representatives">
+            <div class="action-path-top"><span class="action-symbol" aria-hidden="true">✓</span><h2>Your voice</h2></div>
+            <h3>Know your representative.</h3>
+            <p>Understand how your federal MP has voted on emissions reductions, climate research and adaptation. Look at actual parliamentary votes, as well as public commitments. You can ask your representative how they intend to respond to local climate hazards.</p>
+            <div class="action-traffic" aria-label="Climate policy vote labels"><span class="policy-signal policy-for">Generally supported</span><span class="policy-signal policy-mixed">Mixed record</span><span class="policy-signal policy-against">Generally opposed</span><span class="policy-signal policy-unknown">Not enough data</span></div>
+            <p class="fine-print">Colours describe the available record for individual published policy positions, not a party rating or prediction of future votes.</p>
+            <div class="page-actions"><a class="button-primary" href="/#address-search">Find my address &amp; MP</a><a href="https://electorate.aec.gov.au/">Find my federal electorate</a><a href="/politics">About the voting records</a></div>
+        </section>
+        <section class="action-path" id="super">
+            <div class="action-path-top"><span class="action-symbol action-symbol-blue" aria-hidden="true">$</span><h2>Your super</h2></div>
+            <h3>Know what your savings support.</h3>
+            <p>Australia's superannuation system has enormous investment power. Look at the assets your own investment option holds, not just the commitments made by the fund.</p>
+            <div class="super-stat"><strong>$4.7 trillion</strong><p>Australian superannuation assets at September 2026. <a href="https://www.apra.gov.au/news-and-publications/apra-releases-superannuation-statistics-september-2026">APRA</a></p></div>
+            <div class="page-actions"><a class="button-primary" href="https://www.marketforces.org.au/superfunds/">Compare super investment options ↗</a><a href="#super-guide">What to compare</a></div>
+            <p class="fine-print">Market Forces is an independent advocacy organisation. Its comparison measures fossil-fuel expansion exposure; it is not a complete financed-emissions assessment.</p>
+        </section>
+    </div>
+    <section class="science-section" id="super-guide">
+        <div class="science-copy"><h2>Look beyond the label.</h2><p>Two options in one super fund may have very different portfolios. For a meaningful climate comparison, compare like-for-like investment options and use a consistent reporting date.</p></div>
+        <div class="science-fingerprints"><article><h3>Actual investments</h3><p>Review disclosed portfolio holdings and exposure to companies expanding coal, oil and gas production.</p></article><article><h3>Financed emissions</h3><p>Check whether the fund reports portfolio emissions, which asset classes are included and how coverage is calculated.</p></article><article><h3>Evidence of action</h3><p>Compare exclusions, interim targets, voting and engagement records, and progress against published commitments.</p></article></div>
+        <p class="science-note">Climate disclosures vary in scope and completeness, so missing information should not receive a favourable rating. Compare investment risk, performance, fees, insurance and your personal circumstances before making a decision. The <a href="https://moneysmart.gov.au/how-super-works/choosing-a-super-fund">Moneysmart guide</a> explains those considerations. This page provides information, not personal financial advice.</p>
+    </section>
+    <section class="science-section science-end"><h2>Start where you live.</h2><p>Explore the projections for your area, then use your local report to prepare questions for your MP. Or learn more about the evidence underlying those projections.</p><div class="page-actions"><a class="button-primary" href="/#address-search">View my climate report</a><a class="button-secondary" href="/climate-science">How we know</a></div></section>
+</main><footer><%- include('partials/footer') %></footer></body></html>

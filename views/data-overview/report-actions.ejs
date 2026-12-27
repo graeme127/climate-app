@@ -1,0 +1,32 @@
+<section class="policy-section report-actions" id="local-policy" aria-labelledby="local-policy-title">
+  <div class="policy-section-header"><div><h2 id="local-policy-title">What can I do?</h2><p>Review the available climate voting record for your area and prepare questions for your MP.</p></div><a href="/actions">Explore more actions →</a></div>
+  <% if (mpData?.latest_member?.name && Array.isArray(mpData.policy_comparisons)) { %>
+    <h3><%= mpData.latest_member.name.first %> <%= mpData.latest_member.name.last %></h3>
+    <p><%= mpData.latest_member.electorate %> · <%= mpData.latest_member.party %> · Representative in the available historical voting dataset. <a href="https://electorate.aec.gov.au/">Confirm your current MP.</a></p>
+    <div class="climate-vote-grid">
+    <% (typeof voteSignals!=='undefined'?voteSignals:[]).forEach(topic=>{ %>
+      <article><h4><%= topic.name %></h4><span class="policy-signal policy-<%= topic.state %>"><%= topic.label %></span><p><%= topic.description %></p><a href="https://theyvoteforyou.org.au/policies/<%= topic.id %>">Check policy and votes ↗</a></article>
+    <% }) %>
+    </div>
+    <p class="policy-explainer">Historical source: <a href="https://theyvoteforyou.org.au/">They Vote For You</a>. The traffic lights indicate agreement with these particular published policy positions (60% or more support, below 40% opposition, otherwise mixed). They are not a score of the MP as a person or prediction of future votes. The age and coverage of the locally stored record may vary; check the source for recent votes and absences.</p>
+    <details class="policy-detail"><summary>View other recorded climate-related policy positions</summary>
+      <% mpData.policy_comparisons.filter(bin => bin.policy_comparisons.length).forEach(bin => { %><h4><%= bin.title %></h4><ul><% bin.policy_comparisons.forEach(item => { %><li><strong><%= item.policy.name %></strong><p><%= item.policy.description %></p><a href="https://theyvoteforyou.org.au/policies/<%= Number(item.policy.id) %>">Source policy</a></li><% }) %></ul><% }) %>
+    </details>
+  <% } else { %><p>No verified voting record is available for this address in our local dataset. <a href="https://electorate.aec.gov.au/">Find your federal electorate and current MP</a>, then review their record on <a href="https://theyvoteforyou.org.au/">They Vote For You</a>.</p><% } %>
+  <div class="mp-letter">
+    <h3>Ask your MP about your local climate outlook.</h3>
+    <p>Prepare an editable message using the selected climate scenario, available regional projections and any mapped local hazards you have already checked. Your street address is not included automatically. Confirm the representative and their contact details before sending.</p>
+    <button class="button-primary" type="button" id="mp-generate">Prepare my email</button>
+    <div id="mp-draft-panel" hidden>
+      <label for="mp-recipient">Current MP’s email (check their official contact page)</label>
+      <input id="mp-recipient" type="email" autocomplete="off" placeholder="Enter verified email address">
+      <p><a href="https://electorate.aec.gov.au/">Find current MP and electorate</a> · <a href="https://www.aph.gov.au/Senators_and_Members">Parliamentary contact directory</a></p>
+      <label for="mp-draft">Your email draft — edit or add known property hazards before sending</label>
+      <textarea id="mp-draft" rows="12" spellcheck="true"></textarea>
+      <div class="page-actions"><button class="button-primary" type="button" id="mp-open-email">Open email draft</button><button type="button" class="button-secondary" id="mp-copy-email">Copy message</button></div>
+      <p id="mp-email-status" role="status" aria-live="polite"></p>
+      <p class="policy-explainer">Nothing is sent automatically. Your message stays in your browser until you choose to open or copy the draft. No data is sent to the MP by MyClimate.</p>
+    </div>
+  </div>
+  <p class="report-super-link"><strong>Another way to act:</strong> <a href="/actions#super">Understand the climate impact of your super investments →</a></p>
+</section>

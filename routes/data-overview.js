@@ -3,6 +3,7 @@ import { getAddressMetadata, AddressError } from '../backend-functions/getAddres
 import { buildClimateReport, indraPeriods } from '../backend-functions/climateReport.js';
 import { narclimSample } from '../backend-functions/narclimSample.js';
 import { getMPJson } from '../backend-functions/getMPdata.js';
+import { climateVoteSignals } from '../backend-functions/climateVotes.js';
 import { getNationalAddressMetadata, nationalAddressIndex } from '../backend-functions/nationalAddresses.js';
 import { reportCoverage } from '../backend-functions/reportCoverage.js';
 export function createDataOverviewRouter({ climateClient } = {}) {
@@ -21,7 +22,7 @@ dataOverview.get('/', async (req, res, next) => {
         const report = await buildClimateReport(addressMetadata, { demo, horizon, ...(!demo && climateClient ? {client:climateClient} : {}) });
         if (demo && !report.available) throw new AddressError('Climate data is temporarily unavailable for this location. Please try again later.', 503);
         const mpData = !demo && addressMetadata.MP_ID ? await getMPJson(addressMetadata.MP_ID) : null;
-        res.render('data-overview', { addressMetadata, ...report, demo, selectedScenario, mpData, coverage: reportCoverage(addressMetadata,{demo}), narclimExample: demo ? narclimSample : null });
+        res.render('data-overview', { addressMetadata, ...report, demo, selectedScenario, mpData, voteSignals: climateVoteSignals(mpData), coverage: reportCoverage(addressMetadata,{demo}), narclimExample: demo ? narclimSample : null });
     } catch (error) { next(error); }
 });
 

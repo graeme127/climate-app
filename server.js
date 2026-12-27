@@ -30,6 +30,8 @@ export function createApp({ climateClient } = {}) {
     app.use('/data-overview', (req, res, next) => { res.set('Cache-Control', 'private, no-store'); next(); }, createDataOverviewRouter({climateClient}));
     app.use('/about', about);
     app.use('/evidence', evidence);
+    app.get('/climate-science', (_req, res) => res.render('climate-science'));
+    app.get('/actions', (_req, res) => res.render('actions'));
     app.get('/politics', (_req, res) => res.render('politics'));
     app.get('/other-page', (_req, res) => res.redirect(302, '/about'));
     app.use('/api/addresses', addressSearch);

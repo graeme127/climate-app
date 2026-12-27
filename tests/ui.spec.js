@@ -189,3 +189,41 @@ test('local hazard screen loads by consent and preserves independent map states'
     await expect(page.locator('#hazard-status')).toContainText('temporarily unavailable');
     await expect(page.locator('#hazard-results')).toBeHidden();
 });
+
+test('optional science and action pages load local evidence and fit the viewport', async ({page}, testInfo)=>{
+    await page.goto('/');
+    await page.getByRole('navigation',{name:'Main navigation'}).getByText('The science').click();
+    await expect(page.getByRole('heading',{name:'How do we know the climate is changing?'})).toBeVisible();
+    await expect(page.locator('.science-figure img')).toHaveCount(2);
+    for(const img of await page.locator('.science-figure img').all()){
+        await img.scrollIntoViewIfNeeded();
+        await expect.poll(()=>img.evaluate(el=>el.complete&&el.naturalWidth>0)).toBeTruthy();
+    }
+    await expect(page.getByRole('heading',{name:'The extra carbon has a fingerprint.'})).toBeVisible();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBeTruthy();
+    await page.screenshot({path:testInfo.outputPath('science.png'),fullPage:true});
+    await page.getByRole('navigation',{name:'Main navigation'}).getByText('What can I do?').click();
+    await expect(page.getByRole('heading',{name:'What can I do?'})).toBeVisible();
+    await expect(page.getByText('$4.7 trillion')).toBeVisible();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBeTruthy();
+    await page.screenshot({path:testInfo.outputPath('actions.png'),fullPage:true});
+});
+
+test('MP draft includes only the selected regional summary and already mapped hazards',async({page})=>{
+    const {default:ejs}=await import('ejs');
+    const panel=await ejs.renderFile('views/data-overview/report-actions.ejs',{mpData:null,voteSignals:[]});
+    const mockSummary='<fieldset id="emission-selector"><input type="radio" value="rcp45" checked></fieldset><div class="summary-layout" data-scenario="rcp45"><ul class="summary-findings"><li>Average temperature could increase by 1°C.</li><li>Annual rainfall could not be compared with the observed climate.</li></ul></div>';
+    const mockHazards='<div id="hazard-results"><span id="hazard-flood-rating" class="hazard-mapped">Mapped</span><span id="hazard-bushfire-rating" class="hazard-no-match">No mapped intersection</span></div>';
+    await page.route('**/mp-draft-test',route=>route.fulfill({contentType:'text/html',body:`<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/styles.min.css"><script src="/frontend-functions.min.js"></script></head><body><main class="report-main">${mockSummary}${mockHazards}${panel}</main></body></html>`}));
+    await page.goto('/mp-draft-test');
+    await expect(page.locator('#mp-draft-panel')).toBeHidden();
+    await page.getByRole('button',{name:'Prepare my email'}).click();
+    await expect(page.locator('#mp-draft')).toHaveValue(/Average temperature could increase by 1°C/);
+    await expect(page.locator('#mp-draft')).toHaveValue(/intersects a mapped NSW flood planning designation/);
+    await expect(page.locator('#mp-draft')).not.toHaveValue(/bushfire-prone land|could not be compared/);
+    await page.getByRole('button',{name:'Open email draft'}).click();
+    await expect(page.locator('#mp-email-status')).toContainText('verified email address');
+    await page.locator('#mp-draft').fill('My own edited message');
+    await page.getByRole('button',{name:'Prepare my email'}).click();
+    await expect(page.locator('#mp-draft')).toHaveValue('My own edited message');
+});

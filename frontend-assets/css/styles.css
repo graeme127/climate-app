@@ -333,3 +333,44 @@ header{background:#fff}
 .coastal-hazards{margin-top:16px;border:1px solid #e1e7e9;padding:16px;border-radius:10px}.coastal-header label{font-size:.82rem;color:#52616c}.coastal-header select{font:inherit;background:white;color:inherit;border:1px solid #ccd5dc;border-radius:6px;padding:6px;max-width:100%}
 .hazard-table-wrap{overflow-x:auto}.coastal-hazards table{width:100%;border-collapse:collapse;margin-top:12px;text-align:left}.coastal-hazards th,.coastal-hazards td{padding:12px 8px;border-bottom:1px solid #e1e7e9;vertical-align:top;font-size:.85rem}.coastal-hazards thead th{color:#52616c;font-weight:600}.hazard-disclaimer{padding:13px 15px;background:#f2f5f7;border-radius:8px}
 @media(max-width:650px){.hazard-screening{padding:20px 16px}.hazard-pair{grid-template-columns:1fr}.coastal-hazards{padding:12px}.coastal-hazards th,.coastal-hazards td{padding:9px 5px;font-size:.76rem}.hazard-label{font-size:.76rem}.coastal-header{gap:10px}}
+
+/* Editorial science and action pages — shared with the existing blue identity. */
+.science-page{max-width:1120px;margin:0 auto;padding:0 clamp(22px,4.5vw,60px) 75px;color:#162d48}
+.science-hero{padding:clamp(38px,7vw,96px) 0 32px;border-bottom:1px solid #dce5ee;margin-bottom:42px}
+.science-hero .eyebrow{color:#42739d;font-size:.82rem}
+.science-hero h1{font-size:clamp(2.5rem,6vw,4.65rem);max-width:920px;margin:13px 0 16px;line-height:1.05;letter-spacing:-.05em;color:#122c46}
+.science-intro{font-size:clamp(1.12rem,2.1vw,1.42rem);line-height:1.62;color:#4a6077;max-width:770px}
+.science-jump{display:flex;flex-wrap:wrap;gap:9px 25px;margin-top:30px}
+.science-jump a,.science-page a:not(.button-primary):not(.button-secondary){color:#246697;text-underline-offset:3px}
+.science-jump a{font-weight:650;font-size:.9rem}
+.science-section{padding:0 0 43px;margin:0 0 42px;border-bottom:1px solid #dce5ee;scroll-margin-top:85px}
+.science-section h2,.action-path h2{font-size:clamp(1.75rem,3.3vw,2.7rem);letter-spacing:-.04em;line-height:1.12;margin:0 0 17px;color:#182f48}
+.science-copy{max-width:800px}.science-section p,.action-path p{font-size:1rem;line-height:1.72;color:#42576d;margin:0 0 15px}
+.science-figure{padding:clamp(14px,3vw,26px);margin:26px 0 21px;background:#fff;border:1px solid #dde5ed;border-radius:16px;box-shadow:0 6px 18px #18365007}
+.science-figure>a{display:block}.science-figure img{display:block;width:100%;height:auto}
+.science-figure figcaption{font-size:.78rem;line-height:1.55;color:#52667a;border-top:1px solid #e0e7ed;padding-top:15px;margin-top:14px}
+.science-section p.science-note{font-size:.9rem;line-height:1.65;padding:15px 19px;border-left:3px solid #8baccc;background:#f2f6fb;margin:20px 0;color:#4b6177}
+.science-fingerprints{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:24px 0}
+.science-fingerprints article{background:#f6f9fc;border:1px solid #e0e8ef;border-radius:14px;padding:clamp(17px,2.2vw,25px)}
+.science-fingerprints h3,.science-budget h3,.science-warming h3{font-size:1.14rem;color:#183650;line-height:1.3;margin:0 0 9px}
+.science-fingerprints p{font-size:.9rem;margin:0}.isotope{font-weight:750;font-size:2.2rem;letter-spacing:-.03em;color:#246697;display:block;margin-bottom:14px}.isotope span{font-size:1.35rem}
+.science-budget{display:grid;gap:24px;grid-template-columns:1fr 1fr;align-items:center;margin:30px 0 18px;padding:25px;border:1px solid #dce5ee;border-radius:14px;background:white}
+.carbon-budget-visual{display:grid;grid-template-columns:1fr 1fr;border-radius:10px;overflow:hidden;text-align:center;min-width:0}
+.carbon-budget-visual>div{background:#1d567c;padding:20px 10px;color:white}.carbon-budget-visual>div+div{background:#dcecf5;color:#183d57}.carbon-budget-visual strong{display:block;font-size:2.3rem;line-height:1.2}.carbon-budget-visual span{font-size:.78rem;line-height:1.2;display:block}
+.science-warming{display:grid;grid-template-columns:minmax(180px,1fr) 2fr;gap:24px;align-items:center;padding:24px;background:#f1f6fb;border-radius:16px;margin:23px 0}.science-warming>div:first-child strong{font-size:clamp(3rem,6vw,4.7rem);color:#b35c32;letter-spacing:-.07em;line-height:1}.science-warming>div:first-child p{margin:10px 0 0;font-size:.88rem}.science-warming ul{padding-left:20px;color:#42576d;line-height:1.6;font-size:.94rem}.science-warming li+li{margin-top:8px}.science-warming p{font-size:.9rem;margin:10px 0 0}
+.science-end{border-bottom:0;margin:0;padding:0}.science-page .page-actions{align-items:center;gap:13px 18px;flex-wrap:wrap}.science-page .page-actions>a:not([class]){font-size:.9rem;font-weight:650}
+.action-pathways{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:0 0 50px}.action-path{padding:clamp(21px,3vw,32px);background:white;border:1px solid #dce6ef;border-radius:18px;box-shadow:0 5px 20px #18365008;min-width:0}
+.action-path-top{display:flex;align-items:center;gap:12px;margin-bottom:20px}.action-path-top h2{font-size:1.8rem;margin:0}.action-symbol{display:grid;place-items:center;width:42px;height:42px;background:#e3f1ea;color:#316a4f;border-radius:11px;font-size:1.55rem;font-weight:700}.action-symbol-blue{background:#e1edf7;color:#265c8c}
+.action-path h3{font-size:1.4rem;margin:0 0 10px;letter-spacing:-.02em}.action-path .fine-print{font-size:.78rem;color:#5f7183;line-height:1.5;margin-top:16px}
+.action-traffic{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0}
+.policy-signal{display:inline-flex;gap:6px;align-items:center;padding:5px 9px;border-radius:6px;font-size:.78rem;font-weight:650;line-height:1.4;white-space:normal}.policy-signal:before{content:'';height:9px;width:9px;border-radius:50%;background:currentColor;flex:none}
+.policy-for{color:#226141;background:#e5f4eb}.policy-mixed{color:#80560c;background:#fff1d6}.policy-against{color:#9d3837;background:#fbe9e8}.policy-unknown{color:#607083;background:#eef1f4}
+.super-stat{background:#eff5fa;border-radius:12px;margin:20px 0;padding:17px 20px}.super-stat strong{display:block;color:#255e8d;font-size:clamp(2.05rem,4vw,2.8rem);line-height:1.15;letter-spacing:-.05em}.super-stat p{font-size:.82rem;margin:8px 0 0}
+.action-path .page-actions{flex-direction:column;align-items:flex-start;margin-top:19px}
+@media(max-width:720px){.science-fingerprints,.science-budget,.science-warming,.action-pathways{grid-template-columns:1fr}.science-hero{margin-bottom:30px;padding-bottom:26px}.science-section{padding-bottom:28px;margin-bottom:30px}.science-figure{margin:18px 0;padding:10px}.science-figure figcaption{font-size:.75rem}.science-jump{gap:10px 16px}.science-budget,.science-warming{padding:18px}.science-page .page-actions .button-primary,.science-page .page-actions .button-secondary{white-space:normal;text-align:center}}
+.report-actions{padding:clamp(18px,3vw,27px);border:1px solid #dce5ee;border-radius:18px;background:#fff;margin:28px 0;color:#1c344f}
+.policy-section-header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}.policy-section-header h2{margin-bottom:5px}.policy-section-header>a{font-size:.87rem;font-weight:650;flex:none}.report-actions p{line-height:1.55;font-size:.92rem}
+.report-actions h3{font-size:1.2rem;margin-top:19px;margin-bottom:7px}.climate-vote-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:17px 0}.climate-vote-grid article{padding:15px;border:1px solid #dce5ee;border-radius:12px}.climate-vote-grid h4{font-size:1rem;margin:0 0 9px}.climate-vote-grid p{font-size:.84rem;margin:10px 0 6px}.climate-vote-grid a{font-size:.8rem}
+.report-actions .policy-explainer{font-size:.8rem;color:#5a6d82;line-height:1.5}.mp-letter{margin-top:22px;border-top:1px solid #dce5ee;padding-top:14px}.mp-letter h3{margin-top:4px}
+#mp-draft-panel{margin:18px 0 0;background:#f5f8fb;border:1px solid #dbe6ee;border-radius:12px;padding:16px}#mp-draft-panel[hidden]{display:none}#mp-draft-panel label{display:block;font-size:.88rem;font-weight:650;margin:10px 0 6px}#mp-draft-panel input,#mp-draft-panel textarea{width:100%;padding:10px 12px;background:#fff;border:1px solid #9db4c7;border-radius:8px;font:inherit;color:#19344e;box-sizing:border-box}#mp-draft-panel textarea{resize:vertical;min-height:230px;line-height:1.5}#mp-draft-panel .page-actions{flex-wrap:wrap}#mp-email-status{margin-top:8px;color:#285c82}.report-super-link{padding-top:15px;border-top:1px solid #dce5ee;margin-top:20px}
+@media(max-width:720px){.climate-vote-grid{grid-template-columns:1fr}.policy-section-header{flex-direction:column}.report-actions .button-primary,.report-actions .button-secondary{white-space:normal}}@media print{.report-actions{display:none}}

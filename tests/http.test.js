@@ -11,13 +11,16 @@ test('HTTP routes render home, sample report, errors and guard secret endpoint',
     try {
         await new Promise((resolve, reject) => { server.on('listening', resolve); server.on('error', reject); });
         const base = `http://127.0.0.1:${server.address().port}`;
-        const home = await fetch(base); assert.equal(home.status, 200); const homeHtml = await home.text(); assert.match(homeHtml, /Climate projections for your home/); assert.doesNotMatch(homeHtml, /class="sky-sample"/);
+        const home = await fetch(base); assert.equal(home.status, 200); const homeHtml = await home.text(); assert.match(homeHtml, /Climate projections for your home/); assert.doesNotMatch(homeHtml, /class="sky-sample"/); assert.match(homeHtml, /href="\/climate-science"/); assert.match(homeHtml, /href="\/actions"/);
         const demo = await fetch(`${base}/data-overview?address=demo`); assert.equal(demo.status, 200); const html = await demo.text();
-        assert.match(html, /Sample data only/); assert.match(html, /2016–2045/); assert.match(html, /Fire weather days/); assert.match(html, /Model means/); assert.doesNotMatch(html, /2050 projection/);
+        assert.match(html, /Sample data only/); assert.match(html, /2016–2045/); assert.match(html, /Fire weather days/); assert.match(html, /Model means/); assert.doesNotMatch(html, /2050 projection/); assert.doesNotMatch(html, /summary-legend-title/);
         assert.equal((await fetch(`${base}/data-overview`)).status, 400);
         const key = await fetch(`${base}/meilikey`); assert.equal(key.status, 410); assert.doesNotMatch(await key.text(), /fixture-key/);
         assert.equal((await fetch(`${base}/printEnv`)).status, 404);
         assert.equal((await fetch(`${base}/evidence`)).status, 200);
+        const science = await fetch(`${base}/climate-science`); assert.equal(science.status, 200); assert.match(await science.text(), /The extra carbon has a fingerprint/);
+        for (const asset of ['ice-core-history.png','labe-co2-800k-2025.png']) { const image = await fetch(`${base}/images/science/${asset}`); assert.equal(image.status,200); assert.match(image.headers.get('content-type'),/image\/png/); }
+        const actions=await fetch(`${base}/actions`); assert.equal(actions.status,200); assert.match(await actions.text(), /4.7 trillion/);
         const invalid = await fetch(`${base}/api/narclim`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({lat:-45,lon:151}) });
         assert.equal(invalid.status, process.env.USETESTDATA === 'true' ? 503 : 400);
         assert.equal(invalid.headers.get('cache-control'), 'private, no-store');
@@ -61,6 +64,7 @@ test('national mode routes the exact address, horizon and pathway without NSW-on
         const html=await response.text();
         assert.match(html,/Explore regional climate projections/);
         assert.match(html,/Annual rainfall/);
+        assert.match(html,/id="mp-generate"/);
         assert.match(html,/2056–2085/);
         assert.match(html,/G-NAF Core 2026-11 · VIC/);
         assert.match(html,/id="btn-rcp85" value="rcp85" checked/);
