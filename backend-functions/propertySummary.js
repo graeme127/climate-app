@@ -10,6 +10,16 @@ const labels = {
 const fullPeriod=(actual,expected)=>actual?.start===expected.start&&actual?.end===expected.end&&actual?.count===expected.end-expected.start+1;
 const number=value=>Number.isFinite(value)?Number(value.toFixed(1)).toLocaleString('en-AU',{maximumFractionDigits:1}):'—';
 const observed=row=>row?.data?.[0]?.length?row.data[0].reduce((sum,y)=>sum+y.value,0)/row.data[0].length:null;
+// Screening scale, not a validated physical or financial risk model.
+// Compare the absolute mean change with the observed year-to-year variability.
+// The chosen cutoffs are deliberately simple and disclosed in the report.
+export function changeRating(past, future, history) {
+    if (!Number.isFinite(past) || !Number.isFinite(future) || !Array.isArray(history) || history.length < 2) return 'unrated';
+    const deviation=Math.sqrt(history.reduce((sum,y)=>sum+(y.value-past)**2,0)/(history.length-1));
+    if (!Number.isFinite(deviation) || deviation===0) return 'unrated';
+    const magnitude=Math.abs(future-past)/deviation;
+    return magnitude<0.5?'little':magnitude<1?'moderate':'large';
+}
 const meaningful=(x)=>Number(Math.abs(x).toFixed(1));
 function describe(key, past, scenario, label) {
     const delta=scenario.mean-past, amount=meaningful(delta);
@@ -39,7 +49,7 @@ export function buildPropertySummary(entries,periods,{demo=false}={}) {
                 let text;
                 if(Number.isFinite(past)&&index>=0) text=describe(entry.key,past,futures[index],columns[index].label);
                 else text=`${labels[entry.key].label} could not be compared with the observed climate.`;
-                return {key:entry.key,...labels[entry.key],text,values:[number(past),...futures.map(s=>number(s?.mean))],observedYears:demo&&row?.historicalPeriod?`${row.historicalPeriod.start}–${row.historicalPeriod.end}`:null};
+                return {key:entry.key,...labels[entry.key],text,values:[number(past),...futures.map(s=>number(s?.mean))],ratings:[Number.isFinite(past)?'reference':'missing',...futures.map(s=>s?changeRating(past,s.mean,row?.data?.[0]):'missing')],observedYears:demo&&row?.historicalPeriod?`${row.historicalPeriod.start}–${row.historicalPeriod.end}`:null};
             });
             return {id,rows};
         })

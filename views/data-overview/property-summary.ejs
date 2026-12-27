@@ -15,15 +15,22 @@
             <% scenario.rows.forEach(row => { %><li><%= row.text %></li><% }) %>
         </ul>
         <div class="summary-comparison">
+            <div class="summary-legend" aria-label="Magnitude of projected change">
+                <span class="summary-legend-title">Projected change</span>
+                <span><i class="rating-dot rating-little"></i>Little</span>
+                <span><i class="rating-dot rating-moderate"></i>Moderate</span>
+                <span><i class="rating-dot rating-large"></i>Large</span>
+            </div>
+            <% const ratingLabels={reference:'Baseline',little:'Little',moderate:'Moderate',large:'Large',unrated:'Not rated',missing:'No data'}; %>
             <table aria-label="Regional climate outlook by period">
                 <thead><tr><th scope="col">Climate</th><% propertySummary.columns.forEach(col => { %><th scope="col"><%= col.label %><small><%= col.range %></small></th><% }) %></tr></thead>
-                <tbody><% scenario.rows.forEach(row => { %><tr class="summary-<%= row.key %>"><th scope="row"><%= row.label %><small><%= row.unit %></small></th><% row.values.forEach((value,i) => { %><td class="<%= value==='—'?'summary-missing':'' %>"><span class="summary-point" aria-hidden="true"></span><strong><%= value %></strong><% if(i===0&&row.observedYears) { %><small><%= row.observedYears %></small><% } %></td><% }) %></tr><% }) %></tbody>
+                <tbody><% scenario.rows.forEach(row => { %><tr class="summary-<%= row.key %>"><th scope="row"><%= row.label %><small><%= row.unit %></small></th><% row.values.forEach((value,i) => { %><td class="summary-cell rating-<%= row.ratings[i] %>"><span class="summary-point" aria-hidden="true"></span><strong><%= value %></strong><% if(i!==0 || !row.observedYears) { %><small class="summary-rating-label"><%= ratingLabels[row.ratings[i]] %></small><% } else { %><small><%= row.observedYears %></small><% } %></td><% }) %></tr><% }) %></tbody>
             </table>
         </div>
     </div>
     <% }) %>
     <div class="summary-footnote">
-        <p><%= demo ? 'Illustrative regional data only.' : 'Regional model averages, not property-specific risk ratings.' %> A dash indicates unavailable data.</p>
+        <p><%= demo ? 'Illustrative regional data only.' : 'Colours show the size of projected regional change, not property safety.' %> <a href="#colour-method">How colours are calculated</a>.</p>
         <% if (coverage.planning) { %><a href="#planning-context">Check local bushfire and flood information →</a><% } else if (!demo) { %><a href="#local-planning">Check local property hazards →</a><% } %>
     </div>
 </section>

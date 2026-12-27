@@ -144,6 +144,9 @@ test('national report responds to period changes and preserves the chosen pathwa
     await expect(page.locator('.summary-layout:visible .summary-findings li')).toHaveCount(3);
     await expect(page.locator('.summary-layout:visible')).toContainText('2050s');
     await expect(page.locator('.summary-layout:visible')).toContainText('2070s');
+    await expect(page.locator('.summary-layout:visible .summary-legend')).toContainText(/Little\s+Moderate\s+Large/);
+    await expect(page.locator('.summary-layout:visible .summary-cell.rating-reference')).toHaveCount(3);
+    await expect(page.locator('.summary-layout:visible .summary-cell.rating-large')).toHaveCount(6);
     await expect(page.locator('#nsw-projections')).toHaveCount(0);
     await page.locator('label[for=btn-rcp85]').click();
     await expect(page.locator('.summary-layout[data-scenario=rcp85]')).toBeVisible();
