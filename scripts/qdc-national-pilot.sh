@@ -3,7 +3,15 @@
 # CLIMOMETER_BUCKET must be supplied by the launch wrapper.
 set -euo pipefail
 exec > >(tee -a /var/log/climometer-qdc.log /dev/console) 2>&1
-shutdown -h +120
+# Install a fallback timer before accepting run parameters.
+shutdown -h +10
+first_year=${CLIMOMETER_START_YEAR:-2035}
+last_year=${CLIMOMETER_END_YEAR:-2037}
+max_minutes=${CLIMOMETER_MAX_MINUTES:-120}
+[[ "$first_year" =~ ^20[0-9][0-9]$ && "$last_year" =~ ^20[0-9][0-9]$ && "$max_minutes" =~ ^[1-9][0-9]{1,2}$ ]]
+(( first_year >= 2035 && last_year <= 2064 && first_year <= last_year && max_minutes >= 30 && max_minutes <= 240 ))
+shutdown -c
+shutdown -h "+$max_minutes"
 started=$SECONDS
 export PYTHONDONTWRITEBYTECODE=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_NO_INPUT=1 AWS_DEFAULT_REGION=us-east-1
 mkdir -p /tmp/climometer-qdc
@@ -19,7 +27,7 @@ finish() {
   rc=$?
   trap - EXIT
   echo "CLIMOMETER_QDC_FINISHED exit=$rc"
-  if [ -x env/bin/python ]; then timeout 150 env/bin/python -c "import boto3" && upload /var/log/climometer-qdc.log logs/worker-2035-37.log || true; fi
+  if [ -x env/bin/python ]; then timeout 150 env/bin/python -c "import boto3" && upload /var/log/climometer-qdc.log "logs/worker-$first_year-$last_year.log" || true; fi
   sync
   sleep 45
   shutdown -h now
@@ -79,9 +87,9 @@ report={'year':year,'valid_cells':counts,'all_metrics_valid_cells':int(valid.sum
 Path('validation.json').write_text(json.dumps(report,indent=2)+'\n')
 print(json.dumps(report))
 PY
-for year in 2035 2036 2037; do
-  # Start another year only with adequate time remaining; hard 120-minute timer above.
-  if (( year > 2035 && SECONDS-started > 3600 )); then echo "Stopping before next year: time budget"; break; fi
+for ((year=first_year; year<=last_year; year++)); do
+  # Reserve 20 minutes for the next year; the hard shutdown timer applies regardless.
+  if (( year > first_year && SECONDS-started > (max_minutes-20)*60 )); then echo "Stopping before next year: time budget"; break; fi
   echo "BEGIN_YEAR $year at $(date -u --iso-8601=seconds)"
   for var in tasmin tasmax pr; do
     method=qdc-additive-monthly-q100-linear
