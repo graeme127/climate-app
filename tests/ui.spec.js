@@ -129,15 +129,18 @@ test('national report responds to period changes and preserves the chosen pathwa
     const {nationalClimateFixture,nationalAddressFixture:a}=await import('./national-fixture.js');
     const {buildClimateReport}=await import('../backend-functions/climateReport.js');
     const {reportCoverage}=await import('../backend-functions/reportCoverage.js');
+    const {formatReportAddress}=await import('../backend-functions/reportAddress.js');
     const addressMetadata={id:a.id,label:a.label,LATITUDE:a.lat,LONGITUDE:a.lon,state:a.state,geocodeType:a.geocodeType,addressRelease:a.release,addressSource:'G-NAF Core'};
     await page.route(url=>url.protocol==='https:',route=>route.abort());
     await page.route('**/data-overview?address=GAVIC12345*',async route=>{
         const params=new URL(route.request().url()).searchParams;
         const report=await buildClimateReport(addressMetadata,{client:nationalClimateFixture,horizon:params.get('horizon')||'near'});
-        const body=await ejs.renderFile('views/data-overview.ejs',{addressMetadata,...report,demo:false,selectedScenario:params.get('scenario')||'rcp45',mpData:null,coverage:reportCoverage(addressMetadata),narclimExample:null});
+        const body=await ejs.renderFile('views/data-overview.ejs',{addressMetadata,addressHeading:formatReportAddress(addressMetadata.label),...report,demo:false,selectedScenario:params.get('scenario')||'rcp45',mpData:null,coverage:reportCoverage(addressMetadata),narclimExample:null});
         return route.fulfill({contentType:'text/html; charset=utf-8',body});
     });
     await page.goto('/data-overview?address=GAVIC12345');
+    await expect(page.getByRole('heading',{name:'Example street',exact:true})).toBeVisible();
+    await expect(page.locator('.report-address-locality')).toHaveText('Melbourne VIC 3000');
     await expect(page.getByRole('heading',{name:'Explore regional climate projections'})).toBeVisible();
     await expect(page.getByRole('heading',{name:'Annual rainfall'})).toBeVisible();
     await expect(page.locator('.model-comparison:visible')).toHaveCount(3);
