@@ -73,23 +73,23 @@ test('NSW projections consent, pathway switching, missing values and layout', as
     await expect(page.getByRole('button', { name: 'Load NSW projections' })).toBeVisible();
     expect(requested).toBe(0);
     await page.getByRole('button', { name: 'Load NSW projections' }).click();
-    await expect(page.locator('.nsw-card-number')).toContainText('-7.0');
-    await expect(page.locator('#nsw-impact-list')).toContainText('rainfall is projected to decrease by 7.0%');
+    await expect(page.locator('.nsw-card-number')).toContainText('-7');
+    await expect(page.locator('#nsw-impact-list')).toContainText('rainfall is projected to decrease by about 7%');
     await expect(page.locator('#nsw-impact-list')).toContainText('cannot establish drought or flood risk');
     await expect(page.getByText('Consider water resilience')).toBeVisible();
     await expect(page.getByText('Prepare for warmer conditions')).toBeHidden();
     await expect(page.locator('.nsw-chart line[stroke="#b44838"]')).toHaveCount(0); // no line across unavailable mid-period
-    await page.getByText('View exact values by pathway and period').click();
-    await expect(page.getByRole('cell', { name: '-7.0 %' })).toBeVisible();
+    await page.getByText('View values by pathway and period').click();
+    await expect(page.getByRole('cell', { name: '-7 %' })).toBeVisible();
     await expect(page.getByRole('cell', { name: 'No data' })).toBeVisible();
     await page.locator('label[for=pathway-low]').click();
     await page.locator('label[for=horizon-near]').click();
-    await expect(page.locator('.nsw-card-number')).toContainText('0.0');
+    await expect(page.locator('.nsw-card-number')).toContainText('0');
     await expect(page.locator('#nsw-impact-list')).toContainText('change very little');
     await expect(page.locator('#nsw-home-actions')).toBeHidden();
     await expect(page.locator('label[for=horizon-near]')).toBeVisible();
-    await expect(page.getByRole('cell', { name: '0.0 %', exact: true })).toBeVisible();
-    await expect(page.getByRole('cell', { name: '-4.3 %' })).toBeVisible();
+    await expect(page.getByRole('cell', { name: '0 %', exact: true })).toBeVisible();
+    await expect(page.getByRole('cell', { name: '-4 %' })).toBeVisible();
     expect(requested).toBe(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBeTruthy();
 });
@@ -160,4 +160,32 @@ test('national report responds to period changes and preserves the chosen pathwa
     await expect(page.locator('[data-scenario=rcp85] .metric-period').first()).toContainText('2056–2085 · 30 years');
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBeTruthy();
     await page.screenshot({path:testInfo.outputPath('national-outlook.png'),fullPage:true});
+});
+
+test('local hazard screen loads by consent and preserves independent map states',async({page})=>{
+    const {default:ejs}=await import('ejs');
+    const panel=await ejs.renderFile('views/data-overview/hazard-screening.ejs',{demo:false,addressMetadata:{LATITUDE:-33.8568,LONGITUDE:151.2153}});
+    await page.route('**/hazard-screen-test',route=>route.fulfill({contentType:'text/html',body:`<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/styles.min.css"><script src="/frontend-functions.min.js"></script></head><body><main class="report-main">${panel}</main></body></html>`}));
+    let calls=0;
+    await page.route('**/api/hazard-screening',route=>{
+        calls++;
+        expect(route.request().postDataJSON()).toEqual({lat:-33.8568,lon:151.2153});
+        if(calls>1)return route.fulfill({status:503,json:{error:'Unavailable'}});
+        return route.fulfill({json:{heat:{status:'rated',level:'high',category:5},flood:{status:'mapped',classes:['Flood Planning Area']},bushfire:{status:'no-match',matches:[]},estuary:{baseline:{status:'no-match'},mid245:{status:'mapped'},late245:{status:'mapped'},mid585:{status:'unavailable'},late585:{status:'mapped'}},erosion:{baseline:{status:'unavailable'}},accessed:'2026-12-27'}});
+    });
+    await page.goto('/hazard-screen-test');
+    expect(calls).toBe(0);
+    await expect(page.locator('#hazard-results')).toBeHidden();
+    await page.getByRole('button',{name:'Check local hazards'}).click();
+    await expect(page.locator('#hazard-heat-rating')).toHaveText('High');
+    await expect(page.locator('#hazard-flood-detail')).toHaveText('Flood Planning Area');
+    await expect(page.locator('#hazard-bushfire-rating')).toHaveText('No mapped intersection');
+    await expect(page.locator('#hazard-estuary-mid')).toHaveText('Mapped');
+    await page.locator('#hazard-pathway').selectOption('585');
+    await expect(page.locator('#hazard-estuary-mid')).toHaveText('Unavailable');
+    expect(calls).toBe(1);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBeTruthy();
+    await page.getByRole('button',{name:'Check again'}).click();
+    await expect(page.locator('#hazard-status')).toContainText('temporarily unavailable');
+    await expect(page.locator('#hazard-results')).toBeHidden();
 });

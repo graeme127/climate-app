@@ -5,6 +5,7 @@ import path from 'node:path';
 import { route as index } from './routes/index.js';
 import { createDataOverviewRouter } from './routes/data-overview.js';
 import { narclim } from './routes/narclim.js';
+import { hazardScreening } from './routes/hazard-screening.js';
 import { planningContext } from './routes/planning-context.js';
 import { about } from './routes/about.js';
 import { route as evidence } from './routes/evidence.js';
@@ -34,6 +35,7 @@ export function createApp({ climateClient } = {}) {
     app.use('/api/addresses', addressSearch);
     app.use('/api/narclim', narclim);
     app.use('/api/planning-context', planningContext);
+    app.use('/api/hazard-screening', hazardScreening);
     app.use('/meilikey', meilisearchKey);
     app.use('/getvotecounts', voteCountJson);
     app.use('/climatekeymessages', climateKeyMessages);

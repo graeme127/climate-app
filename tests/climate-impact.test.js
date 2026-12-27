@@ -9,14 +9,14 @@ test('summaries follow scenario, direction and displayed magnitudes',()=>{
     const data=[row('temperature','+1.3','+3.2'),row('heat','+2.5','0.0'),row('rainfall','-22.0','+10.0',{lowChange:'-30.0',highChange:'+5.0'})];
     const initial=climateImpactStatements(data,0);
     assert.match(initial[0].text,/1.3°C warmer/);
-    assert.match(initial[1].text,/2.5 more days per year/);
-    assert.match(initial[2].text,/22.0 mm per year lower/);
+    assert.match(initial[1].text,/3 more days per year/);
+    assert.match(initial[2].text,/22 mm per year lower/);
     assert.match(initial[2].text,/both wetter and drier/);
     assert.match(initial[2].text,/does not establish drought or flood risk/);
     const next=climateImpactStatements(data,1);
     assert.match(next[0].text,/3.2°C warmer/);
     assert.match(next[1].text,/little change/);
-    assert.match(next[2].text,/10.0 mm per year higher/);
+    assert.match(next[2].text,/10 mm per year higher/);
 });
 test('missing data are not treated as zero and demo fire weather is qualified',()=>{
     const items=climateImpactStatements([row('heat','Unavailable',null),row('rainfall',false,null),row('fire','+1.0','+2.0')],0,{demo:true});

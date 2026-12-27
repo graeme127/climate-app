@@ -1,5 +1,6 @@
 import { createClimateClient, iwio } from './indrawebIO.js';
 import { climateImpactStatements } from './climateImpact.js';
+import { formatClimate, historicalMean } from './climatePrecision.js';
 import { buildPropertySummary } from './propertySummary.js';
 import { createDataOverviewBoxData } from './indrawebWrangle.js';
 
@@ -38,7 +39,7 @@ export async function buildClimateReport(address,{demo=false,client=demo?demoCli
     if(!period || (demo&&horizon!=='near'))throw new RangeError('Invalid climate projection period');
     const list=demo?demoIndicators:indicators;
     const position=demo?{}:indraGridPosition(address.LATITUDE,address.LONGITUDE);
-    if(!position){ const data=list.map(indicator=>({...indicator,available:false,incomplete:true})); return {data, propertySummary:buildPropertySummary(list.map(indicator=>({key:indicator.key,results:{}})),indraPeriods,{demo}), impactSummaries:scenarioNames.map((_,i)=>climateImpactStatements(data,i,{demo})),partial:true,available:false,outsideCoverage:true,period,periods:indraPeriods}; }
+    if(!position){ const data=list.map(indicator=>({...indicator,available:false,incomplete:true})); return {data, formatClimate, historicalMean, propertySummary:buildPropertySummary(list.map(indicator=>({key:indicator.key,results:{}})),indraPeriods,{demo}), impactSummaries:scenarioNames.map((_,i)=>climateImpactStatements(data,i,{demo})),partial:true,available:false,outsideCoverage:true,period,periods:indraPeriods}; }
     const past={...position,startYear:1993,endYear:2022};
     const future={...position,years:demo?period.years:indraPeriods.map(p=>p.years).join(',')};
     const fulfilled=response=>response.status==='fulfilled'?response.value:null;
@@ -65,5 +66,5 @@ export async function buildClimateReport(address,{demo=false,client=demo?demoCli
         return {key:indicator.key,results,row:{...indicator,...result,available:Boolean(result),incomplete}};
     }));
     const data=settled.map(entry=>entry.row);
-    return {data,propertySummary:buildPropertySummary(settled,indraPeriods,{demo}),impactSummaries:scenarioNames.map((_,i)=>climateImpactStatements(data,i,{demo})),partial:data.some(row=>row.incomplete),available:data.some(row=>row.available),outsideCoverage:false,period,periods:indraPeriods,gridPosition:demo?null:position};
+    return {data,formatClimate,historicalMean,propertySummary:buildPropertySummary(settled,indraPeriods,{demo}),impactSummaries:scenarioNames.map((_,i)=>climateImpactStatements(data,i,{demo})),partial:data.some(row=>row.incomplete),available:data.some(row=>row.available),outsideCoverage:false,period,periods:indraPeriods,gridPosition:demo?null:position};
 }

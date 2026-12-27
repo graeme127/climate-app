@@ -1,0 +1,26 @@
+<section class="hazard-screening" id="hazard-screening" aria-labelledby="hazard-heading" <% if (!demo) { %>data-lat="<%= addressMetadata.LATITUDE ?? '' %>" data-lon="<%= addressMetadata.LONGITUDE ?? '' %>"<% } %>>
+    <div class="hazard-header"><div><h2 id="hazard-heading">Local hazards</h2><p>Check official maps for hazards at this location, alongside the regional climate outlook.</p></div>
+    <% if (!demo) { %><button type="button" id="hazard-load" class="button-secondary">Check local hazards</button><% } %></div>
+    <% if (demo) { %><p class="hazard-note">Search a NSW address to check live government maps.</p><% } else { %>
+    <p class="hazard-note">The check sends the selected location coordinates, not the address text, to NSW Government map services via MyClimate.</p>
+    <p class="hazard-note" id="hazard-status" role="status" aria-live="polite"></p>
+    <div id="hazard-results" hidden>
+        <h3>Liveability</h3>
+        <article class="hazard-item"><div><strong>Neighbourhood heat vulnerability</strong><p>Greater Sydney · 2022 · not an indoor temperature or future rating.</p></div><div><span id="hazard-heat-rating" class="hazard-label"></span><p id="hazard-heat-detail"></p></div></article>
+        <h3>Property exposure</h3>
+        <div class="hazard-pair">
+            <article class="hazard-item"><div><strong>Flood planning</strong><p>Mapped NSW planning designations</p></div><div><span id="hazard-flood-rating" class="hazard-label"></span><p id="hazard-flood-detail"></p></div></article>
+            <article class="hazard-item"><div><strong>Bushfire-prone land</strong><p>NSW RFS planning designation</p></div><div><span id="hazard-bushfire-rating" class="hazard-label"></span><p id="hazard-bushfire-detail"></p></div></article>
+        </div>
+        <div class="coastal-hazards">
+            <div class="coastal-header"><h4>Coastal exposure</h4><label>Emissions pathway <select id="hazard-pathway"><option value="245">Intermediate · SSP2-4.5</option><option value="585">Very high · SSP5-8.5</option></select></label></div>
+            <div class="hazard-table-wrap"><table aria-label="Mapped coastal exposure by year"><thead><tr><th scope="col">Hazard</th><th scope="col">2020</th><th scope="col">2050</th><th scope="col">2100</th></tr></thead><tbody>
+            <% [['estuary','Tidal inundation'],['erosion','Coastal erosion']].forEach(([key,label])=>{ %><tr><th scope="row"><%= label %></th><% ['baseline','mid','late'].forEach(period=>{ %><td><span class="hazard-label" id="hazard-<%= key %>-<%= period %>"></span></td><% }) %></tr><% }) %>
+            </tbody></table></div>
+            <p class="hazard-note">Tidal inundation: mapped water levels exceeded about 4 days per year, not river flooding. Erosion: 99th-percentile mapped extent, not a probability of damage. The dates and pathways are those of the NSW models.</p>
+        </div>
+        <p class="hazard-disclaimer"><strong>Mapped exposure is not a property risk rating.</strong> No mapped intersection does not mean safe: coverage and mapping may be incomplete, and a location point may miss parts of a lot. Building vulnerability, flood depth, insurance loss and bushfire attack levels have not been assessed.</p>
+        <details class="planning-source"><summary>Sources and limitations</summary><p>Heat vulnerability: <a href="https://mapprod2.environment.nsw.gov.au/arcgis/rest/services/UHGC/Heat_Vulnerability_Index_2022/MapServer">NSW Heat Vulnerability Index 2022</a> (SA1 neighbourhood population index). Flood: <a href="https://mapprod3.environment.nsw.gov.au/arcgis/rest/services/Planning/Hazard/MapServer/1">NSW planning hazard layer</a> (selected flood classes only). Bushfire: <a href="https://www.data.nsw.gov.au/data/dataset/nsw-bush-fire-prone-land">NSW RFS bush fire prone land</a>. Coastal: <a href="https://mapprod4.environment.nsw.gov.au/arcgis/rest/services/EDP/MarineHazards_Estuary_Inundation_2025/MapServer">NSW estuarine inundation 2025</a> and <a href="https://mapprod4.environment.nsw.gov.au/arcgis/rest/services/EDP/MarineHazards_Erased_for_Exposure/MapServer">NSW coastal erosion mapping</a>. Confirm with local council, official maps and property specialists.</p><p id="hazard-accessed"></p></details>
+    </div>
+    <% } %>
+</section>

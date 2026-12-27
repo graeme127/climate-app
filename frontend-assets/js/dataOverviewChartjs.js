@@ -8,7 +8,7 @@ function makeDataOverviewChartjs(id, data, units) {
         showLine: true, pointRadius: 1.5, pointHitRadius: 8, data: series.map(row => ({ x: row.year, y: row.value }))
     })) }, options: { responsive: true, maintainAspectRatio: false, animation: false,
         scales: { x: { type: 'linear', ticks: { precision: 0 }, title: { display: true, text: 'Year' } }, y: { title: { display: Boolean(units), text: units } } },
-        plugins: { legend: { position: 'bottom' } }, interaction: { mode: 'nearest', intersect: false } } });
+        plugins: { legend: { position: 'bottom' }, tooltip: {callbacks:{label: ctx=>{const v=ctx.parsed.y;const decimals=units==='°C'||Math.abs(v)<1?1:0;const formatted=v!==0&&Math.abs(v)<.05?(v<0?'−<0.1':'<0.1'):Number(v.toFixed(decimals)).toLocaleString('en-AU');return ctx.dataset.label+': '+formatted+' '+units;}}} }, interaction: { mode: 'nearest', intersect: false } } });
 }
 function initReportCharts() {
     document.querySelectorAll('canvas[data-chart]').forEach(canvas => {

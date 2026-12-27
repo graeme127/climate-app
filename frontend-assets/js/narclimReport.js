@@ -19,10 +19,12 @@
     const visualPalette = pathways.map(({color,dash,shape}) => ({color,dash,shape}));
     const defaultPeriodLabels = {near:'Near term',mid:'Mid-century',late:'Late century'};
     const isValue = value => typeof value === 'number' && Number.isFinite(value);
-    const valueText = value => {
+    const roundValue=(value,units) => Math.sign(value)*Number(Math.abs(value).toFixed(units==='°C'||Math.abs(value)<1?1:0));
+    const valueText = (value,units) => {
         if (!isValue(value)) return 'No data';
-        const rounded = Number(value.toFixed(1));
-        return `${rounded > 0 ? '+' : ''}${rounded.toFixed(1)}`;
+        const rounded=roundValue(value,units);
+        if(value!==0&&rounded===0)return (value<0?'−':'+')+'<0.1';
+        return `${rounded > 0 ? '+' : ''}${rounded.toLocaleString('en-AU',{maximumFractionDigits:1})}`;
     };
     const valueAt = (row, pathway, period) => row.values?.[pathway]?.[period];
     const el = (tag, className, text) => {
@@ -55,7 +57,7 @@
         const left=49, right=337, top=20, bottom=127;
         const x = year => periods.length === 1 ? (left+right)/2 : left + 11 + (year-periods[0].year)/(periods.at(-1).year-periods[0].year)*(right-left-22);
         const y = value => bottom - (value-range.bottom)/(range.top-range.bottom)*(bottom-top);
-        const description = pathways.map(pathway => `${pathway.label}: ${periods.map(period => `${period.range} ${valueText(valueAt(row,pathway.id,period.id))}`).join(', ')}`).join('; ');
+        const description = pathways.map(pathway => `${pathway.label}: ${periods.map(period => `${period.range} ${valueText(valueAt(row,pathway.id,period.id),row.units)}`).join(', ')}`).join('; ');
         const svg = svgEl('svg',{ viewBox:'0 0 350 154', class:'nsw-chart', role:'img', 'aria-label': `${row.name}, change in ${row.units}. ${description}.` });
         const selected = periods.find(p=>p.id===horizon);
         const selectedX = x(selected.year);
@@ -86,7 +88,7 @@
                 if(active&&period.id===horizon)svg.append(svgEl('circle',{cx:xx,cy:yy,r:7.5,fill:'#fff',stroke:pathway.color,'stroke-width':'1.6'}));
                 const common={fill:pathway.color,stroke:'#fff','stroke-width':'.65'};
                 const mark=pathway.shape==='triangle'?svgEl('path',{d:`M ${xx} ${yy-size-1} L ${xx-size-1} ${yy+size} L ${xx+size+1} ${yy+size} Z`,...common}):pathway.shape==='square'?svgEl('rect',{x:xx-size,y:yy-size,width:size*2,height:size*2,rx:'0.6',...common}):svgEl('circle',{cx:xx,cy:yy,r:size,...common});
-                mark.append(svgEl('title',{},`${pathway.name} · ${period.range}: ${valueText(value)} ${row.units}`));
+                mark.append(svgEl('title',{},`${pathway.name} · ${period.range}: ${valueText(value,row.units)} ${row.units}`));
                 svg.append(mark);
             }
         }
@@ -94,7 +96,7 @@
     }
     function impactStatement(row, value) {
         if (!isValue(value)) return 'No projection is available for this selection.';
-        const change = Number(value.toFixed(1)), amount = Math.abs(change).toFixed(1);
+        const change = roundValue(value,row.units), amount = Math.abs(change).toLocaleString('en-AU',{maximumFractionDigits:1});
         const direction = change > 0 ? 'increase' : 'decrease';
         const little = change === 0;
         switch (row.key) {
@@ -104,18 +106,18 @@
                     (change > 0 ? ' Warmer outdoor conditions may increase cooling needs; indoor heat also depends on shading, insulation and ventilation.' : ' Indoor comfort also depends on the design of your home.');
             case 'heat':
                 return (little ? 'The number of very hot days is projected to change very little at the displayed precision.' :
-                    `Days reaching 35°C are projected to ${direction} by ${amount} days per year.`) +
+                    `Days reaching 35°C are projected to ${direction} by about ${amount} days per year.`) +
                     (change > 0 ? ' More hot days may increase heat exposure and cooling needs.' : ' Very hot days can affect indoor comfort even if their frequency does not increase.');
             case 'rainfall':
                 return (little ? 'Annual rainfall is projected to change very little at the displayed precision.' :
-                    `Annual rainfall is projected to ${direction} by ${amount}%.`) +
+                    `Annual rainfall is projected to ${direction} by about ${amount}%.`) +
                     (change < 0 ? ' Lower rainfall may affect rainwater collection. Annual totals alone cannot establish drought or flood risk.' : ' Annual rainfall totals alone cannot establish drought or flood risk.');
             case 'fire':
                 return (little ? 'The frequency of severe fire-weather days is projected to change very little at the displayed precision.' :
-                    `Severe fire-weather days are projected to ${direction} by ${amount} days per year.`) +
+                    `Severe fire-weather days are projected to ${direction} by about ${amount} days per year.`) +
                     ' This describes regional weather, not whether this home is bushfire-prone or likely to be damaged.';
             default:
-                return little ? 'Little change is projected at the displayed precision.' : `The projected change is ${valueText(value)} ${row.units}.`;
+                return little ? 'Little change is projected at the displayed precision.' : `The projected change is ${valueText(value,row.units)} ${row.units}.`;
         }
     }
     function card(row, pathway, horizon) {
@@ -126,15 +128,15 @@
         header.append(el('h4','',meta.label),el('p','',meta.qualifier));
         const v=valueAt(row,pathway,horizon);
         const metric=el('div','nsw-card-metric');
-        const num=el('strong','nsw-card-number',valueText(v));
+        const num=el('strong','nsw-card-number',valueText(v,row.units));
         if (isValue(v)) num.append(el('small','',row.units)); else num.classList.add('nsw-no-value');
-        const interpretation=!isValue(v)?'Unavailable for this selection':Math.abs(v)<.05?'Little change at displayed precision':v>0?meta.positive:meta.negative;
+        const interpretation=!isValue(v)?'Unavailable for this selection':roundValue(v,row.units)===0?'Little change at displayed precision':v>0?meta.positive:meta.negative;
         metric.append(num,el('p','nsw-card-meaning',interpretation));
         const comparisons=el('div','nsw-card-comparisons');
         for (const p of pathways) {
             const item=el('div',`nsw-comparison${p.id===pathway?' nsw-comparison-active':''}`);
             const label=el('span',''); const dot=el('i',`nsw-mark nsw-mark-${p.shape}`); dot.style.setProperty('--scenario-color',p.color); label.append(dot,document.createTextNode(p.label));
-            item.append(label,el('strong','',valueText(valueAt(row,p.id,horizon)))); comparisons.append(item);
+            item.append(label,el('strong','',valueText(valueAt(row,p.id,horizon),row.units))); comparisons.append(item);
         }
         article.append(header,metric,chart(row,pathway,horizon),comparisons);
         return article;
@@ -177,7 +179,7 @@
                 const tr=el('tr'); const th=el('th','',row.name); th.scope='row'; tr.append(th);
                 for(const period of periods){
                     const v=valueAt(row,path.id,period.id);
-                    const td=el('td',isValue(v)?'':'nsw-missing',isValue(v)?`${valueText(v)} ${row.units}`:'No data');
+                    const td=el('td',isValue(v)?'':'nsw-missing',isValue(v)?`${valueText(v,row.units)} ${row.units}`:'No data');
                     if(horizon.id===period.id)td.classList.add('nsw-table-focus'); tr.append(td);
                 }
                 body.append(tr);
