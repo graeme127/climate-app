@@ -452,3 +452,48 @@ header{background:#fff}
 .summary-key-panel a{display:inline-block;margin-top:4px;color:#245c90;font-weight:600;font-size:.79rem}
 @media(max-width:560px){.summary-legend{gap:5px 8px}.summary-key-info>summary{width:30px;height:30px}}
 @media print{.summary-key-info{display:none!important}}
+
+/* Home positioning and relative comparison preview */
+.sky-hero h1{margin:clamp(15px,2.8vh,30px) 0 0;font-weight:620}
+.sky-intro{color:#fff;text-shadow:0 1px 5px #104b79;margin:12px auto 0;font-size:clamp(.97rem,1.65vw,1.14rem);line-height:1.5;max-width:620px}
+.sky-home .sky-search{margin-top:clamp(22px,4vh,44px)}
+.sky-features{margin-top:clamp(32px,5.5vh,66px)}
+.sky-feature h2 a{color:inherit;text-decoration:none}
+.sky-feature h2 a:hover,.sky-feature h2 a:focus-visible{text-decoration:underline;text-underline-offset:4px}
+.relative-comparison{margin:22px 0 28px;padding:clamp(18px,3vw,30px);border:1px solid #dce6ee;border-radius:15px;background:#fff;box-shadow:0 3px 15px #1c456408;scroll-margin-top:20px}
+.comparison-heading h2{margin:0 0 6px;font-size:clamp(1.32rem,2.6vw,1.7rem);letter-spacing:-.035em;color:#173d61}
+.comparison-heading p{margin:0;color:#536a7d;line-height:1.55}
+.comparison-status{display:flex;gap:12px;padding:15px 16px;background:#f2f6fa;border-radius:9px;margin:19px 0 13px;align-items:flex-start;color:#234663}
+.comparison-status-dot{flex:none;width:9px;height:9px;border-radius:50%;background:#7792ac;margin-top:7px}
+.comparison-status strong{font-size:.93rem}.comparison-status p{margin:4px 0 0;font-size:.88rem;line-height:1.5;color:#526a7f}
+.comparison-preview>summary{color:#1b5b91;font-weight:650;font-size:.94rem;cursor:pointer;padding:8px 0}
+.comparison-preview>summary:focus-visible{outline:2px solid #256bac;outline-offset:3px}
+.comparison-example{border-top:1px solid #e4ebf1;margin-top:8px;padding-top:15px}
+.comparison-disclaimer{margin:0 0 20px;font-size:.86rem;line-height:1.5;color:#755416;background:#fff7e3;border-radius:8px;padding:11px 13px}
+.comparison-controls{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+.comparison-scopes{border:0;padding:0;margin:0;min-width:0;flex:1 1 420px}
+.comparison-scopes legend,.comparison-indicator{font-weight:620;font-size:.86rem;color:#3c5368}
+.comparison-options{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.comparison-options label{position:relative;display:block;cursor:pointer}
+.comparison-options input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.comparison-options span{display:block;padding:10px 12px;border:1px solid #dce5ee;border-radius:7px;background:#f8fafc;font-size:.86rem;color:#344f68;line-height:1.2;font-weight:550;white-space:nowrap}
+.comparison-options input:checked+span{background:#1b527d;border-color:#1b527d;color:#fff}
+.comparison-options input:focus-visible+span{outline:3px solid #72a9d4;outline-offset:2px}
+.comparison-indicator{display:flex;flex-direction:column;gap:8px;flex:1 1 230px;min-width:0;max-width:340px}
+.comparison-indicator select{min-height:41px;padding:8px 30px 8px 10px;border:1px solid #dce5ee;border-radius:7px;background:#fff;color:#234663;font:inherit;width:100%}
+.comparison-interpretation{margin:24px 0 18px;color:#173d61}
+.comparison-interpretation strong{display:block;font-size:clamp(1.13rem,2.4vw,1.48rem);line-height:1.35;letter-spacing:-.018em}
+.comparison-interpretation p{margin:7px 0 0;font-size:.93rem;color:#526a7e;line-height:1.5}
+.comparison-figure{margin:0;padding:18px 16px 15px;border-radius:10px;border:1px solid #e0e8ee;background:#fbfdff}
+.comparison-figure figcaption{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:.80rem;color:#526a7e;margin-bottom:15px;font-weight:600}
+.comparison-chart-key{display:flex;gap:6px;align-items:center;font-weight:500}.comparison-chart-key i{width:10px;height:10px;border-radius:2px;background:#195684}
+.comparison-chart{height:135px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;align-items:end;border-bottom:1px solid #b4c6d5;background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),#e4ebf2 calc(25% - 1px),#e4ebf2 25%)}
+.comparison-bar{height:var(--bar-height);background:#a9c4da;border-radius:3px 3px 0 0;transition:height .25s ease}
+.comparison-bar-selected{background:#195684}
+.comparison-axis{display:flex;justify-content:space-between;font-size:.76rem;color:#526a7e;padding-top:6px;gap:8px}
+.comparison-chart-caption{font-size:.84rem;color:#1b527d;margin-top:13px;font-weight:600;line-height:1.45}
+.comparison-method{font-size:.8rem;color:#546c80;line-height:1.55;margin:14px 0 0}
+@media(max-width:720px){.sky-home .sky-main{padding-top:clamp(25px,5vh,60px)}.sky-hero h1{margin-top:17px}.sky-home .sky-search{margin-top:24px}.sky-intro{max-width:320px}.sky-features{margin-top:30px}.comparison-options span{padding:10px 9px;font-size:.81rem}.comparison-indicator{max-width:none}.comparison-figure{padding:14px 10px}.comparison-chart{height:110px;gap:2px}}
+@media(prefers-reduced-motion:reduce){.comparison-bar{transition:none}}
+@media print{.comparison-preview{display:none}.relative-comparison{break-inside:avoid;box-shadow:none}}
+.mp-letter #mp-subject{display:block;width:100%;padding:10px 12px;border:1px solid #cddae5;border-radius:7px;background:#fff;color:#234663;font:inherit;margin:5px 0 15px}
