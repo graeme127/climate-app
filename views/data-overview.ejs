@@ -6,7 +6,7 @@
     <div class="report-topline"><a href="<%= coverage.placeLocation ? '/places' : '/' %>" class="back-link">← <%= coverage.placeLocation ? 'Search another town or suburb' : 'Search another address' %></a><button class="button-secondary" type="button" onclick="window.print()">Print report</button></div>
     <div class="report-lead<%= !demo && !coverage.placeLocation ? ' report-lead-map' : '' %>">
     <div class="report-heading">
-        <div><p class="eyebrow"><%= demo ? 'Illustrative sample' : coverage.placeLocation ? 'Regional climate outlook · Preview' : 'Property climate report' %></p><h1><%= addressMetadata.label %></h1></div>
+        <div><p class="eyebrow"><%= demo ? 'Illustrative sample' : coverage.placeLocation ? 'Regional climate outlook · Preview' : 'Property climate report' %></p><h1 class="report-address"><%= addressHeading.primary %></h1><% if(addressHeading.secondary){ %><p class="report-address-locality"><%= addressHeading.secondary %></p><% } %></div>
         
     </div>
   <% if (!demo && !coverage.placeLocation) { %><%- include('data-overview/location', { compact: true }) %><% } %>

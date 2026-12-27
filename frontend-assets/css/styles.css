@@ -428,3 +428,9 @@ header{background:#fff}
 .places-results small{display:block;color:#536576;margin-top:4px;font-size:.8rem}
 .places-results a>span{color:#246a99;font-size:1.3rem}
 @media(max-width:640px){.places-search{grid-template-columns:1fr;padding:16px}.places-search button{width:100%}.places-search p{grid-column:auto}}
+
+/* A clear street-first report title; keep the map subordinate to the address. */
+.report-heading .eyebrow{font-size:.72rem;letter-spacing:.085em;margin-bottom:11px}
+.report-heading h1.report-address{font-size:clamp(1.8rem,3.4vw,3.05rem);line-height:1.14;letter-spacing:-.045em;font-weight:670;overflow-wrap:break-word;text-wrap:balance}
+.report-address-locality{font-size:clamp(1rem,1.5vw,1.22rem);line-height:1.4;color:#606f7d;margin-top:9px;font-weight:500;letter-spacing:0}
+@media(max-width:680px){.report-heading h1.report-address{font-size:clamp(1.8rem,6.8vw,2.4rem)}.report-address-locality{margin-top:6px}.report-heading .eyebrow{margin-bottom:8px}}

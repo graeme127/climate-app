@@ -70,6 +70,7 @@ test('national mode routes the exact address, horizon and pathway without NSW-on
         assert.match(html,/id="mp-generate"/);
         assert.match(html,/2056–2085/);
         assert.match(html,/G-NAF Core 2026-11 · VIC/);
+        assert.match(html,/<h1 class="report-address">Example street<\/h1><p class="report-address-locality">Melbourne VIC 3000<\/p>/);
         assert.match(html,/id="btn-rcp85" value="rcp85" checked/);
         assert.match(html,/horizon=mid&amp;scenario=rcp85/);
         assert.doesNotMatch(html,/id="nsw-projections"|id="planning-context"|Fire weather days/);
