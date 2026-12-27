@@ -55,5 +55,5 @@ export function createApp({ climateClient } = {}) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
     const PORT = Number(process.env.PORT || (process.env.ENV === 'prod' ? process.env.PORTPROD || 8080 : process.env.PORTDEV || 8081));
     if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) throw new Error('Invalid PORT configuration.');
-    createApp().listen(PORT, () => console.log(`MyClimate listening on port ${PORT}`));
+    createApp().listen(PORT, () => console.log(`Climometer listening on port ${PORT}`));
 }

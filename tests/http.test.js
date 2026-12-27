@@ -11,9 +11,9 @@ test('HTTP routes render home, sample report, errors and guard secret endpoint',
     try {
         await new Promise((resolve, reject) => { server.on('listening', resolve); server.on('error', reject); });
         const base = `http://127.0.0.1:${server.address().port}`;
-        const home = await fetch(base); assert.equal(home.status, 200); const homeHtml = await home.text(); assert.match(homeHtml, /Climate projections for your home/); assert.doesNotMatch(homeHtml, /class="sky-sample"/); assert.match(homeHtml, /href="\/climate-science"/); assert.match(homeHtml, /href="\/actions"/);
+        const home = await fetch(base); assert.equal(home.status, 200); const homeHtml = await home.text(); assert.match(homeHtml, /Climate projections for your home/); assert.match(homeHtml, /<title>Climometer — Climate projections for your home<\/title>/); assert.match(homeHtml, /aria-label="Climometer home">climometer<\/a>/); assert.doesNotMatch(homeHtml, /class="sky-sample"/); assert.match(homeHtml, /href="\/climate-science"/); assert.match(homeHtml, /href="\/actions"/);
         const demo = await fetch(`${base}/data-overview?address=demo`); assert.equal(demo.status, 200); const html = await demo.text();
-        assert.match(html, /Sample data only/); assert.match(html, /2016–2045/); assert.match(html, /Fire weather days/); assert.match(html, /Model means/); assert.doesNotMatch(html, /2050 projection/); assert.doesNotMatch(html, /summary-legend-title/);
+        assert.match(html, /aria-label="Climometer home"/); assert.match(html, /Sample data only/); assert.match(html, /2016–2045/); assert.match(html, /Fire weather days/); assert.match(html, /Model means/); assert.doesNotMatch(html, /2050 projection/); assert.doesNotMatch(html, /summary-legend-title/);
         assert.equal((await fetch(`${base}/data-overview`)).status, 400);
         const key = await fetch(`${base}/meilikey`); assert.equal(key.status, 410); assert.doesNotMatch(await key.text(), /fixture-key/);
         assert.equal((await fetch(`${base}/printEnv`)).status, 404);

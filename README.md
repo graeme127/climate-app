@@ -1,6 +1,6 @@
-# MyClimate (Climometer)
+# Climometer
 
-MyClimate is an Express/EJS website for exploring observed and projected local climate conditions for NSW addresses, with an opt-in national G-NAF Core catalogue adapter and climate-related parliamentary voting records where available. National coverage is not enabled until a complete release is staged and verified.
+Climometer is an Express/EJS website for exploring observed and projected local climate conditions for NSW addresses, with an opt-in national G-NAF Core catalogue adapter and climate-related parliamentary voting records where available. National coverage is not enabled until a complete release is staged and verified.
 
 ## Quick start (offline sample data)
 
