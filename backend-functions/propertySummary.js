@@ -30,6 +30,10 @@ function describe(key, past, scenario, label) {
     else if(rounded===0) sentence=`${hotDays} may change very little by the ${label}.`;
     else if(baseline===future||Math.abs(delta)<1) sentence=`${hotDays} could ${delta>0?'increase':'decrease'} by about ${amount} a year by the ${label}.`;
     else sentence=`${hotDays} could ${delta>0?'increase':'decrease'} from about ${baseline} to ${future} a year by the ${label}.`;
+    if(rounded!==0 && !mixed){
+        if(key==='heat'&&delta>0) sentence+=' This may increase cooling needs.';
+        else if(key==='rainfall'&&delta<0) sentence+=' This may affect water availability.';
+    }
     return sentence+(mixed?' Models differ on the direction of change.':'');
 }
 export function buildPropertySummary(entries,periods,{demo=false}={}) {

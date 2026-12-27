@@ -5,7 +5,8 @@ import {formatClimate,roundedClimate} from '../backend-functions/climatePrecisio
 const features=(field,...values)=>({features:values.map(value=>({attributes:{[field]:value}}))});
 test('heat vulnerability uses official categories and never scores missing coverage as low',()=>{
     assert.deepEqual(parseHeat(features('Heat_Vulnerability_Index',1)),{status:'rated',category:1,level:'low'});
-    assert.deepEqual(parseHeat(features('Heat_Vulnerability_Index',4)),{status:'rated',category:4,level:'moderate'});
+    assert.deepEqual(parseHeat(features('Heat_Vulnerability_Index',3)),{status:'rated',category:3,level:'moderate'});
+    assert.deepEqual(parseHeat(features('Heat_Vulnerability_Index',4)),{status:'rated',category:4,level:'high'});
     assert.deepEqual(parseHeat(features('Heat_Vulnerability_Index',5)),{status:'rated',category:5,level:'high'});
     assert.deepEqual(parseHeat(features('Heat_Vulnerability_Index',0,null)),{status:'not-rated'});
     assert.throws(()=>parseHeat(features('Heat_Vulnerability_Index',1,5)));
@@ -28,6 +29,8 @@ test('coastal erosion classifies exact scenario IDs and detects unexpected layer
     assert.equal(r.mid245.status,'no-match');
     assert.equal(r.late585.status,'no-match');
     assert.throws(()=>parseErosion({results:[{layerId:6}]}));
+    assert.throws(()=>parseErosion({results:[{layerId:2,layerName:'Wrong layer'}]}));
+    assert.equal(parseErosion({results:[{layerId:2,layerName:'nsw01_ssp245_2050_Rq_0990_Erase'}]}).mid245.status,'mapped');
 });
 test('independent service failures do not erase other evidence or send the address text',async()=>{
     const seen=[];
@@ -56,4 +59,12 @@ test('display precision reflects scale; raw changes are not replaced with rounde
     assert.equal(formatClimate(0,'days'),'0');
     assert.equal(formatClimate(null,'mm'),'Unavailable');
     assert.equal(roundedClimate(7.49,'days'),7);
+});
+
+test('flood intersections preserve instrument, council and map record currency without inferring missing dates',()=>{
+    const a={LAY_CLASS:'Flood Planning Area',EPI_NAME:'Example Local Environmental Plan',LGA_NAME:'EXAMPLE',CURRENCY_DATE:Date.UTC(2020,5,30)};
+    const result=parseFlood({features:[{attributes:a},{attributes:a},{attributes:{LAY_CLASS:'Land subject to flooding'}}]});
+    assert.deepEqual(result.designations,[{designation:'Flood Planning Area',instrument:'Example Local Environmental Plan',council:'EXAMPLE',currency:'2020-06-30'},{designation:'Land subject to flooding',instrument:null,council:null,currency:null}]);
+    assert.deepEqual(result.classes,['Flood Planning Area','Land subject to flooding']);
+    assert.equal(parseFlood({features:[]}).designations.length,0);
 });

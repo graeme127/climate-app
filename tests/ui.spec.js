@@ -163,7 +163,7 @@ test('national report responds to period changes and preserves the chosen pathwa
     await page.screenshot({path:testInfo.outputPath('national-outlook.png'),fullPage:true});
 });
 
-test('local hazard screen loads by consent and preserves independent map states',async({page})=>{
+test('local hazard screen loads by consent and preserves independent map states',async({page},testInfo)=>{
     const {default:ejs}=await import('ejs');
     const panel=await ejs.renderFile('views/data-overview/hazard-screening.ejs',{demo:false,addressMetadata:{LATITUDE:-33.8568,LONGITUDE:151.2153}});
     await page.route('**/hazard-screen-test',route=>route.fulfill({contentType:'text/html',body:`<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/styles.min.css"><script src="/frontend-functions.min.js"></script></head><body><main class="report-main">${panel}</main></body></html>`}));
@@ -172,20 +172,26 @@ test('local hazard screen loads by consent and preserves independent map states'
         calls++;
         expect(route.request().postDataJSON()).toEqual({lat:-33.8568,lon:151.2153});
         if(calls>1)return route.fulfill({status:503,json:{error:'Unavailable'}});
-        return route.fulfill({json:{heat:{status:'rated',level:'high',category:5},flood:{status:'mapped',classes:['Flood Planning Area']},bushfire:{status:'no-match',matches:[]},estuary:{baseline:{status:'no-match'},mid245:{status:'mapped'},late245:{status:'mapped'},mid585:{status:'unavailable'},late585:{status:'mapped'}},erosion:{baseline:{status:'unavailable'}},accessed:'2026-12-27'}});
+        return route.fulfill({json:{heat:{status:'rated',level:'high',category:5},flood:{status:'mapped',classes:['Flood Planning Area'],designations:[{designation:'Flood Planning Area',instrument:'Example LEP',currency:'2020-06-30'}]},bushfire:{status:'no-match',matches:[]},estuary:{baseline:{status:'no-match'},mid245:{status:'mapped'},late245:{status:'mapped'},mid585:{status:'unavailable'},late585:{status:'mapped'}},erosion:{baseline:{status:'unavailable'}},accessed:'2026-12-27'}});
     });
     await page.goto('/hazard-screen-test');
     expect(calls).toBe(0);
     await expect(page.locator('#hazard-results')).toBeHidden();
     await page.getByRole('button',{name:'Check local hazards'}).click();
     await expect(page.locator('#hazard-heat-rating')).toHaveText('High');
-    await expect(page.locator('#hazard-flood-detail')).toHaveText('Flood Planning Area');
+    await expect(page.locator('#hazard-flood-detail')).toContainText('Flood Planning Area');
+    await expect(page.locator('#hazard-flood-source')).toContainText('Example LEP · Map record currency: 2020-06-30');
+    await expect(page.locator('#hazard-bushfire-detail')).toContainText('does not establish');
     await expect(page.locator('#hazard-bushfire-rating')).toHaveText('No mapped intersection');
     await expect(page.locator('#hazard-estuary-mid')).toHaveText('Mapped');
+    await expect(page.locator('#hazard-estuary-finding')).toContainText('future mapped extent (2050, 2100) but not the 2020 map');
     await page.locator('#hazard-pathway').selectOption('585');
     await expect(page.locator('#hazard-estuary-mid')).toHaveText('Unavailable');
+    await expect(page.locator('#hazard-estuary-finding')).toContainText('Map results are unavailable for 2050');
+    await expect(page.locator('#hazard-erosion-finding')).toContainText('no usable map result');
     expect(calls).toBe(1);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBeTruthy();
+    await page.locator('#hazard-screening').screenshot({path:testInfo.outputPath('hazard-screening.png')});
     await page.getByRole('button',{name:'Check again'}).click();
     await expect(page.locator('#hazard-status')).toContainText('temporarily unavailable');
     await expect(page.locator('#hazard-results')).toBeHidden();
@@ -228,4 +234,16 @@ test('MP draft includes only the selected regional summary and already mapped ha
     await page.locator('#mp-draft').fill('My own edited message');
     await page.getByRole('button',{name:'Prepare my email'}).click();
     await expect(page.locator('#mp-draft')).toHaveValue('My own edited message');
+});
+
+test('MP draft prefers the explicitly loaded newer NSW projections without mixing model baselines',async({page})=>{
+    const {default:ejs}=await import('ejs');
+    const panel=await ejs.renderFile('views/data-overview/report-actions.ejs',{mpData:null,voteSignals:[]});
+    const summary='<fieldset id="emission-selector"><input type="radio" value="rcp45" checked></fieldset><div class="summary-layout" data-scenario="rcp45"><ul class="summary-findings"><li>Older regional estimate.</li></ul></div><div id="nsw-results"><p id="nsw-selection-description">Medium emissions (SSP2-4.5) · Relative to 1990–2009</p><section id="nsw-impact-summary"><p id="nsw-impact-period">Medium emissions · 2040–2059, compared with 1990–2009</p><ul id="nsw-impact-list"><li>Average temperature is projected to be 1.3°C warmer.</li><li>Rainfall. No projection is available for this selection.</li></ul></section></div>';
+    await page.route('**/mp-newer-draft-test',route=>route.fulfill({contentType:'text/html',body:`<!doctype html><html><head><script src="/frontend-functions.min.js"></script></head><body>${summary}${panel}</body></html>`}));
+    await page.goto('/mp-newer-draft-test');
+    await page.getByRole('button',{name:'Prepare my email'}).click();
+    await expect(page.locator('#mp-draft')).toHaveValue(/NSW NARCliM2.0 projection/);
+    await expect(page.locator('#mp-draft')).toHaveValue(/1.3°C warmer/);
+    await expect(page.locator('#mp-draft')).not.toHaveValue(/Older regional estimate|No projection is available/);
 });

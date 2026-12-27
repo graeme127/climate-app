@@ -374,3 +374,40 @@ header{background:#fff}
 .report-actions .policy-explainer{font-size:.8rem;color:#5a6d82;line-height:1.5}.mp-letter{margin-top:22px;border-top:1px solid #dce5ee;padding-top:14px}.mp-letter h3{margin-top:4px}
 #mp-draft-panel{margin:18px 0 0;background:#f5f8fb;border:1px solid #dbe6ee;border-radius:12px;padding:16px}#mp-draft-panel[hidden]{display:none}#mp-draft-panel label{display:block;font-size:.88rem;font-weight:650;margin:10px 0 6px}#mp-draft-panel input,#mp-draft-panel textarea{width:100%;padding:10px 12px;background:#fff;border:1px solid #9db4c7;border-radius:8px;font:inherit;color:#19344e;box-sizing:border-box}#mp-draft-panel textarea{resize:vertical;min-height:230px;line-height:1.5}#mp-draft-panel .page-actions{flex-wrap:wrap}#mp-email-status{margin-top:8px;color:#285c82}.report-super-link{padding-top:15px;border-top:1px solid #dce5ee;margin-top:20px}
 @media(max-width:720px){.climate-vote-grid{grid-template-columns:1fr}.policy-section-header{flex-direction:column}.report-actions .button-primary,.report-actions .button-secondary{white-space:normal}}@media print{.report-actions{display:none}}
+
+/* The report uses sentence-led screening and a single compact coastal timeline. */
+.summary-source{font-size:.79rem;color:var(--muted);margin:5px 0 0}
+.report-jump{margin:12px 0 18px}
+.report-jump a{padding:5px 0}
+.hazard-screening{border-color:#dce5f0}
+.hazard-results-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 10px}
+.hazard-results-head h3,.coastal-header h3{margin:0;font-size:1.13rem;letter-spacing:-.02em}
+.hazard-date{font-size:.74rem;color:var(--muted)}
+.hazard-findings{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.hazard-finding{border:1px solid #e0e7f0;border-radius:12px;padding:16px;min-width:0;background:#fff;display:flex;flex-direction:column;gap:9px}
+.hazard-finding>div{display:flex;flex-direction:column;gap:8px}
+.hazard-finding>div>strong{font-size:.96rem;color:#233a54}
+.hazard-finding .hazard-label{font-weight:650}
+.hazard-finding p{margin:0;font-size:.87rem;line-height:1.55;color:#344b60;overflow-wrap:anywhere}
+.hazard-finding small{color:var(--muted);font-size:.73rem;line-height:1.45;overflow-wrap:anywhere}
+.hazard-finding small:empty{display:none}
+.hazard-finding a{font-size:.78rem;font-weight:600;margin-top:auto;align-self:flex-start}
+.coastal-hazards{margin-top:20px;padding:18px 20px;background:#f7f9fc;border:1px solid #e0e7f0;border-radius:12px}
+.coastal-header p{font-size:.8rem;margin:4px 0 0;color:var(--muted)}
+.coastal-header label{font-size:.78rem;font-weight:600}
+.coastal-header select{max-width:100%;font-size:.8rem}
+.coastal-hazards table{table-layout:fixed}
+.coastal-hazards th:first-child{width:29%}
+.coastal-hazards th:not(:first-child),.coastal-hazards td{text-align:center}
+.coastal-hazards thead small{display:block;font-size:.69rem;font-weight:400;color:var(--muted);margin-top:3px}
+.coastal-hazards td{padding:12px 5px}
+.coastal-hazards td .hazard-label{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:.75rem;line-height:1.25}
+.coastal-hazards td .hazard-label:before{width:12px;height:12px;min-width:12px;box-shadow:0 0 0 4px #e6ebf1}
+.coastal-hazards td .hazard-mapped:before{box-shadow:0 0 0 4px #f4e7cf}
+.coastal-findings{padding-left:1.15rem;margin:14px 0 0;display:grid;gap:7px;color:#344b60;font-size:.86rem;line-height:1.5}
+.coastal-source-link,.hazard-source-link{display:inline-block;margin-top:10px;font-size:.8rem;font-weight:600}
+.hazard-official{margin-top:18px}
+#planning-context,#local-policy{scroll-margin-top:20px}
+@media(max-width:850px){.hazard-findings{grid-template-columns:1fr}.hazard-finding{padding:13px 15px}.hazard-finding>div{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}}
+@media(max-width:560px){.hazard-screening{padding:17px 13px}.coastal-hazards{padding:12px 9px}.coastal-hazards th:first-child{width:30%;padding-left:3px}.coastal-hazards td .hazard-label{font-size:.67rem;overflow-wrap:anywhere}.coastal-hazards thead small{font-size:.61rem}.coastal-header label{width:100%}.coastal-header select{width:100%;margin:5px 0 0}.hazard-results-head{margin-top:19px}}
+@media print{#hazard-load,#hazard-pathway,#hazard-privacy{display:none}.hazard-screening{break-inside:avoid}.hazard-findings{grid-template-columns:repeat(3,minmax(0,1fr))}.hazard-finding{break-inside:avoid}.coastal-hazards{break-inside:avoid}.hazard-official{display:none}}

@@ -20,7 +20,7 @@
         <section id="nsw-impact-summary" class="impact-summary nsw-impact" aria-labelledby="nsw-impact-heading" hidden>
             <div class="impact-header"><h3 id="nsw-impact-heading">What this could mean for your home</h3><p id="nsw-impact-period"></p></div>
             <ul id="nsw-impact-list" class="impact-list" aria-live="polite"></ul>
-            <p class="impact-note">These are regional climate projections, not a property risk assessment. Check site-specific planning maps and building conditions separately. <% if (typeof coverage !== "undefined" && coverage.planning && (typeof demo === "undefined" || !demo)) { %><a href="#planning-context">See local property checks.</a><% } %></p>
+            <p class="impact-note">These are regional climate projections, not a property risk assessment. Check site-specific planning maps and building conditions separately. <% if (typeof coverage !== "undefined" && coverage.planning && (typeof demo === "undefined" || !demo)) { %><a href="#hazard-screening">See local hazard checks.</a><% } %></p>
         </section>
         <div id="nsw-cards" class="nsw-card-grid" aria-label="Projected climate indicators" aria-live="polite"></div>
         <p class="nsw-interpretation">Each chart has its own scale and a dashed zero-change reference. Lines connect available 20-year means, not annual forecasts. Severe fire weather uses FFDI &gt;50<%= typeof demo !== "undefined" && demo ? ", unlike the older illustrative indicator below." : " and is not a property fire-risk measure." %> These are regional model estimates, not property risk ratings.</p>

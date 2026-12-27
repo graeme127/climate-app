@@ -13,11 +13,12 @@
   </div>
     <% if (demo) { %><div class="notice sample-notice"><strong>Sample data only.</strong> The NSW outlook uses a saved central Sydney example; the earlier projections below use the repository’s stored illustrative data. Neither is an assessment for a specific property.</div><% } %>
     <% if (partial) { %><div class="notice"><strong><%= available ? 'Some regional climate data are incomplete.' : (outsideCoverage ? 'This location is outside the documented Indra climate grid.' : 'Regional climate records are currently unavailable.') %></strong> <%= available ? 'Available results are shown below. Missing observations or projections are never treated as zero.' : (coverage.narclim ? 'You can still request the independent NSW projections below.' : 'The Indra service may not return values at this location.') %></div><% } %>
+    <nav class="report-jump" aria-label="Report sections">
+        <a href="#summary">Summary</a><% if (coverage.planning) { %><a href="#hazard-screening">Local hazards</a><% } %><% if (coverage.narclim) { %><a href="#nsw-projections">NSW climate outlook</a><% } %><a href="#regional-outlook">Model detail</a><% if (!demo) { %><a href="#local-policy">What can I do?</a><% } %><a href="#methodology">Methodology</a>
+    </nav>
     <%- include('data-overview/property-summary') %>
     <% if (coverage.planning) { %><%- include('data-overview/hazard-screening') %><% } %>
-  <nav class="report-jump"  aria-label="Report sections"><% if (coverage.narclim) { %><a href="#nsw-projections">Climate outlook</a><% } %><a href="#regional-outlook">Model comparison</a><% if (!demo) { %><a href="#location-section">Location map</a><% } %><% if (coverage.planning) { %><a href="#hazard-screening">Local hazards</a><% } %><a href="#methodology">Methodology</a></nav>
     <% if (coverage.narclim) { %><%- include('data-overview/narclim') %><% } %>
-    <% if (coverage.planning) { %><%- include('data-overview/planning-context') %><% } %>
     <section id="regional-outlook" class="regional-outlook" aria-labelledby="scenario-title">
         <% if (!demo) { %><div class="regional-period"><div><h3>Projection period</h3><p>Choose the 30-year outlook. All available models are included.</p></div><nav class="regional-period-options" aria-label="Select projection period"><% periods.forEach(p => { %><a data-period-link href="/data-overview?address=<%= addressMetadata.id %>&amp;horizon=<%= p.id %>&amp;scenario=<%= selectedScenario %>#regional-outlook" <% if (p.id === period.id) { %>aria-current="true"<% } %>><strong><%= p.label %></strong><small><%= p.start %>–<%= p.end %></small></a><% }) %></nav></div><% } %>
         <div class="scenario-panel">
