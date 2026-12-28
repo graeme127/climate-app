@@ -452,3 +452,107 @@ header{background:#fff}
 .summary-key-panel a{display:inline-block;margin-top:4px;color:#245c90;font-weight:600;font-size:.79rem}
 @media(max-width:560px){.summary-legend{gap:5px 8px}.summary-key-info>summary{width:30px;height:30px}}
 @media print{.summary-key-info{display:none!important}}
+
+/* Home positioning and relative comparison preview */
+.sky-hero h1{margin:clamp(15px,2.8vh,30px) 0 0;font-weight:620}
+.sky-intro{color:#fff;text-shadow:0 1px 5px #104b79;margin:12px auto 0;font-size:clamp(.97rem,1.65vw,1.14rem);line-height:1.5;max-width:620px}
+.sky-home .sky-search{margin-top:clamp(22px,4vh,44px)}
+.sky-features{margin-top:clamp(32px,5.5vh,66px)}
+.sky-feature h2 a{color:inherit;text-decoration:none}
+.sky-feature h2 a:hover,.sky-feature h2 a:focus-visible{text-decoration:underline;text-underline-offset:4px}
+.relative-comparison{margin:22px 0 28px;padding:clamp(18px,3vw,30px);border:1px solid #dce6ee;border-radius:15px;background:#fff;box-shadow:0 3px 15px #1c456408;scroll-margin-top:20px}
+.comparison-heading h2{margin:0 0 6px;font-size:clamp(1.32rem,2.6vw,1.7rem);letter-spacing:-.035em;color:#173d61}
+.comparison-heading p{margin:0;color:#536a7d;line-height:1.55}
+.comparison-status{display:flex;gap:12px;padding:15px 16px;background:#f2f6fa;border-radius:9px;margin:19px 0 13px;align-items:flex-start;color:#234663}
+.comparison-status-dot{flex:none;width:9px;height:9px;border-radius:50%;background:#7792ac;margin-top:7px}
+.comparison-status strong{font-size:.93rem}.comparison-status p{margin:4px 0 0;font-size:.88rem;line-height:1.5;color:#526a7f}
+.comparison-preview>summary{color:#1b5b91;font-weight:650;font-size:.94rem;cursor:pointer;padding:8px 0}
+.comparison-preview>summary:focus-visible{outline:2px solid #256bac;outline-offset:3px}
+.comparison-example{border-top:1px solid #e4ebf1;margin-top:8px;padding-top:15px}
+.comparison-disclaimer{margin:0 0 20px;font-size:.86rem;line-height:1.5;color:#755416;background:#fff7e3;border-radius:8px;padding:11px 13px}
+.comparison-controls{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+.comparison-scopes{border:0;padding:0;margin:0;min-width:0;flex:1 1 420px}
+.comparison-scopes legend,.comparison-indicator{font-weight:620;font-size:.86rem;color:#3c5368}
+.comparison-options{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.comparison-options label{position:relative;display:block;cursor:pointer}
+.comparison-options input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.comparison-options span{display:block;padding:10px 12px;border:1px solid #dce5ee;border-radius:7px;background:#f8fafc;font-size:.86rem;color:#344f68;line-height:1.2;font-weight:550;white-space:nowrap}
+.comparison-options input:checked+span{background:#1b527d;border-color:#1b527d;color:#fff}
+.comparison-options input:focus-visible+span{outline:3px solid #72a9d4;outline-offset:2px}
+.comparison-indicator{display:flex;flex-direction:column;gap:8px;flex:1 1 230px;min-width:0;max-width:340px}
+.comparison-indicator select{min-height:41px;padding:8px 30px 8px 10px;border:1px solid #dce5ee;border-radius:7px;background:#fff;color:#234663;font:inherit;width:100%}
+.comparison-interpretation{margin:24px 0 18px;color:#173d61}
+.comparison-interpretation strong{display:block;font-size:clamp(1.13rem,2.4vw,1.48rem);line-height:1.35;letter-spacing:-.018em}
+.comparison-interpretation p{margin:7px 0 0;font-size:.93rem;color:#526a7e;line-height:1.5}
+.comparison-figure{margin:0;padding:18px 16px 15px;border-radius:10px;border:1px solid #e0e8ee;background:#fbfdff}
+.comparison-figure figcaption{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:.80rem;color:#526a7e;margin-bottom:15px;font-weight:600}
+.comparison-chart-key{display:flex;gap:6px;align-items:center;font-weight:500}.comparison-chart-key i{width:10px;height:10px;border-radius:2px;background:#195684}
+.comparison-chart{height:135px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;align-items:end;border-bottom:1px solid #b4c6d5;background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),#e4ebf2 calc(25% - 1px),#e4ebf2 25%)}
+.comparison-bar{height:var(--bar-height);background:#a9c4da;border-radius:3px 3px 0 0;transition:height .25s ease}
+.comparison-bar-selected{background:#195684}
+.comparison-axis{display:flex;justify-content:space-between;font-size:.76rem;color:#526a7e;padding-top:6px;gap:8px}
+.comparison-chart-caption{font-size:.84rem;color:#1b527d;margin-top:13px;font-weight:600;line-height:1.45}
+.comparison-method{font-size:.8rem;color:#546c80;line-height:1.55;margin:14px 0 0}
+@media(max-width:720px){.sky-home .sky-main{padding-top:clamp(25px,5vh,60px)}.sky-hero h1{margin-top:17px}.sky-home .sky-search{margin-top:24px}.sky-intro{max-width:320px}.sky-features{margin-top:30px}.comparison-options span{padding:10px 9px;font-size:.81rem}.comparison-indicator{max-width:none}.comparison-figure{padding:14px 10px}.comparison-chart{height:110px;gap:2px}}
+@media(prefers-reduced-motion:reduce){.comparison-bar{transition:none}}
+@media print{.comparison-preview{display:none}.relative-comparison{break-inside:avoid;box-shadow:none}}
+.mp-letter #mp-subject{display:block;width:100%;padding:10px 12px;border:1px solid #cddae5;border-radius:7px;background:#fff;color:#234663;font:inherit;margin:5px 0 15px}
+
+/* Alternate coordinate search shares the existing address search layout. */
+.sky-home .sky-search[hidden],.sky-search-switch[hidden]{display:none}
+.sky-home .search-status:empty{margin:0;min-height:0}
+.sky-search-switch{max-width:720px;margin:9px auto 0;text-align:left}
+.sky-search-switch button{border:0;background:none;color:#fff;padding:5px 0;font:inherit;font-size:.86rem;font-weight:550;text-shadow:0 1px 4px #164e7e;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.sky-search-switch button:hover{color:#e5f2ff}.sky-search-switch button:focus-visible{outline:2px solid white;outline-offset:4px;border-radius:2px}
+.regional-period-options .coordinate-period-form{display:contents}
+.regional-period-options .coordinate-period-form button{display:grid;text-align:center;gap:4px;padding:8px 10px;border:1px solid transparent;border-radius:8px;color:var(--muted);font:inherit;font-size:.84rem;white-space:nowrap;line-height:1.25;background:transparent;cursor:pointer}
+.regional-period-options .coordinate-period-form button[aria-current=true]{border-color:#abcabe;background:white;box-shadow:0 2px 5px #123d3510;color:var(--ink)}
+.regional-period-options .coordinate-period-form button small{font-size:.72rem;font-weight:500}
+@media(max-width:720px){.regional-period-options .coordinate-period-form button{padding:9px 4px}.sky-search-switch button{font-size:.81rem}}
+
+/* Report experience: keep section navigation available without competing with the data. */
+.report-main{--report-nav-height:60px}
+.report-jump{position:sticky;top:0;z-index:7;align-items:center;gap:5px 8px;padding:8px;border:1px solid #dce5ed;border-radius:12px;margin:12px 0 20px;background:#fff;box-shadow:0 4px 14px #173d610a}
+.report-jump a{display:block;padding:9px 12px;border-radius:7px;font-size:.85rem;line-height:1.25;white-space:nowrap;color:#506579}
+.report-jump a:hover{background:#f1f5f9;text-decoration:none;color:#173d61}
+.report-jump a[aria-current=location]{color:#154d77;background:#e5f0f8;font-weight:700}
+.report-main :is(#summary,#comparison,#hazard-screening,#nsw-projections,#regional-outlook,#local-policy,#local-planning,#methodology,#planning-context,#colour-method,#location-section){scroll-margin-top:calc(var(--report-nav-height) + 16px)}
+.regional-planning{margin:18px 0 22px;background:#fff;border:1px solid #dce5ed;border-radius:14px;padding:21px 24px}
+.comparison-status{align-items:center;margin:14px 0 4px;background:#f4f7fa;padding:12px 14px}
+.comparison-status-dot{margin-top:0}
+.comparison-controls{align-items:flex-start;gap:15px 20px}
+.comparison-scopes{flex:1 1 440px}
+.comparison-population{border:0;padding:0;margin:0;min-width:0;flex:1 1 100%}
+.comparison-population legend{font-size:.86rem;font-weight:620;color:#3c5368}
+.comparison-population p{font-size:.79rem;margin:8px 0 0;line-height:1.5;color:#526a7e}
+.comparison-results-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px;align-items:stretch;margin-top:22px}
+.comparison-reading-card{min-width:0;background:#f1f6fa;border-radius:12px;padding:clamp(16px,2.2vw,24px);display:flex;flex-direction:column;justify-content:center}
+.comparison-context{font-size:.8rem;font-weight:650;color:#516b82}
+.comparison-interpretation{margin:10px 0 20px}
+.comparison-interpretation strong{font-size:clamp(1.2rem,2.4vw,1.62rem)}
+.comparison-split{display:flex;overflow:hidden;height:14px;border-radius:4px;background:#e1e9f1}
+.comparison-split span{flex-basis:0;min-width:0}
+.comparison-split [data-comparison-segment=lower],.comparison-swatch-lower{background:#a9c4da}
+.comparison-split [data-comparison-segment=similar],.comparison-swatch-similar{background:#195684}
+.comparison-split [data-comparison-segment=higher],.comparison-swatch-higher{background:#d5e0eb}
+.comparison-split-key{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.comparison-split-key>div{display:grid;grid-template-columns:9px 1fr;align-items:center;gap:3px 5px;color:#34516b;font-size:.75rem;line-height:1.25}
+.comparison-split-key i{width:9px;height:9px;border-radius:2px}
+.comparison-split-key strong{font-size:1rem;font-variant-numeric:tabular-nums;font-weight:680}
+.comparison-split-key span{grid-column:1/-1;color:#526a7e}
+.comparison-figure{display:flex;flex-direction:column;justify-content:center;min-width:0}
+.comparison-chart-layout{display:grid;grid-template-columns:35px minmax(0,1fr);gap:6px;align-items:stretch}
+.comparison-y-axis{display:flex;flex-direction:column;justify-content:space-between;text-align:right;font-size:.72rem;color:#526a7e;font-variant-numeric:tabular-nums}
+.comparison-chart{height:145px;background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),#e4ebf2 calc(25% - 1px),#e4ebf2 25%)}
+.comparison-axis{margin-left:41px}
+.comparison-chart-caption{font-size:.82rem;margin:12px 0 0}
+@media(max-width:850px){.report-jump{gap:4px 5px}.report-jump a{padding:8px 10px;font-size:.8rem}.comparison-results-grid{grid-template-columns:1fr;gap:10px}.comparison-reading-card{padding:18px}.comparison-chart{height:130px}}
+@media(max-width:560px){.report-jump{margin:8px 0 15px;padding:6px;gap:2px 3px;border-radius:9px}.report-jump a{font-size:.75rem;padding:8px}.regional-planning{padding:17px 14px}.comparison-controls{gap:12px}.comparison-scopes,.comparison-indicator{flex:1 1 100%}.comparison-reading-card{padding:14px}.comparison-chart{height:116px}.comparison-chart-layout{grid-template-columns:30px minmax(0,1fr);gap:4px}.comparison-axis{margin-left:34px}.comparison-split-key strong{font-size:.94rem}}
+@media print{.report-jump{display:none!important}.comparison-results-grid{display:none}.report-main :is(#summary,#comparison,#hazard-screening,#nsw-projections,#regional-outlook,#local-policy,#local-planning,#methodology){scroll-margin-top:0}}
+/* Keep the example controls compact so the result is visible sooner. */
+.comparison-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:12px 24px}
+.comparison-scopes{grid-column:1/-1}
+.comparison-indicator{max-width:none}
+.comparison-population p{margin-top:6px}
+@media(min-width:1100px){.comparison-controls{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) minmax(0,1fr);gap:16px}.comparison-scopes{grid-column:auto}}
+@media(max-width:560px){.comparison-controls{grid-template-columns:1fr;gap:12px}.comparison-scopes .comparison-options{gap:4px}.comparison-scopes .comparison-options span{padding:9px 6px;font-size:.75rem}.comparison-disclaimer{margin-bottom:14px}}

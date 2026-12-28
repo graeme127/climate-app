@@ -1,27 +1,42 @@
 <section id="comparison" class="relative-comparison" aria-labelledby="comparison-title" data-comparison-preview>
     <div class="comparison-heading">
-        <div><h2 id="comparison-title">How does your home compare?</h2><p>Put your local climate in perspective, from your suburb to all of Australia.</p></div>
+        <div><h2 id="comparison-title">How does your home compare?</h2><p>Compare your local climate with homes or land area, from your suburb to Australia.</p></div>
     </div>
-    <div class="comparison-status"><span class="comparison-status-dot" aria-hidden="true"></span><div><strong>Comparisons are being prepared</strong><p>We're calculating reference distributions. Your property's actual rankings will be available once the data have been checked.</p></div></div>
+    <% if (!demo) { %><div class="comparison-status"><span class="comparison-status-dot" aria-hidden="true"></span><div><strong>Comparisons are being prepared</strong><p>Real rankings will be available once the national data have been checked.</p></div></div><% } %>
     <details class="comparison-preview"<%= demo ? ' open' : '' %>>
         <summary>Preview the comparison tool</summary>
         <div class="comparison-example">
-            <p class="comparison-disclaimer"><strong>Illustrative example only.</strong> Made-up data to show how the tool will work. These values are not for this property or real places.</p>
+            <p class="comparison-disclaimer"><strong>Illustrative example only.</strong> These made-up values are not for your property or real places.</p>
             <div data-comparison-interactive hidden>
                 <div class="comparison-controls">
                     <fieldset class="comparison-scopes"><legend>Compare with</legend><div class="comparison-options">
                         <% [['suburb','Suburb'],['council','Council area'],['region','Region'],['state','State'],['national','Australia']].forEach(([key,label]) => { %><label><input type="radio" name="comparison-scope" value="<%= key %>" <%= key === 'national' ? 'checked' : '' %>><span><%= label %></span></label><% }) %>
                     </div></fieldset>
                     <label class="comparison-indicator">Climate indicator<select data-comparison-indicator><option value="heat">Hot days (35°C or more)</option><option value="nights">Warm nights (20°C or more)</option><option value="rain">Heavy rain days (20 mm or more)</option></select></label>
+                    <fieldset class="comparison-population"><legend>Reference group</legend><div class="comparison-options">
+                        <label><input type="radio" name="comparison-population" value="homes" checked><span>Homes</span></label>
+                        <label><input type="radio" name="comparison-population" value="land"><span>Land area</span></label>
+                    </div><p data-comparison-population-note></p></fieldset>
                 </div>
-                <div class="comparison-interpretation" aria-live="polite"><strong data-comparison-reading></strong><p data-comparison-ties></p></div>
-                <figure class="comparison-figure">
-                    <figcaption><span>Distribution of example homes</span><span class="comparison-chart-key"><i aria-hidden="true"></i> Example home’s range</span></figcaption>
-                    <div class="comparison-chart" data-comparison-chart role="img"></div>
-                    <div class="comparison-axis"><span data-comparison-min></span><span>Days per year</span><span data-comparison-max></span></div>
-                    <div class="comparison-chart-caption" data-comparison-caption></div>
-                </figure>
-                <p class="comparison-method">Homes in the same climate model cell can share the same estimate. A relative comparison describes climate exposure, not the chance of damage or overall property safety.</p>
+                <div class="comparison-results-grid">
+                    <div class="comparison-reading-card">
+                        <p class="comparison-context" data-comparison-context></p>
+                        <div class="comparison-interpretation" aria-live="polite"><strong data-comparison-reading></strong><p data-comparison-ties></p></div>
+                        <div class="comparison-split" aria-hidden="true"><span data-comparison-segment="lower"></span><span data-comparison-segment="similar"></span><span data-comparison-segment="higher"></span></div>
+                        <div class="comparison-split-key" aria-label="Example distribution shares">
+                            <div><i class="comparison-swatch-lower" aria-hidden="true"></i><strong data-comparison-share="lower"></strong><span>Fewer days</span></div>
+                            <div><i class="comparison-swatch-similar" aria-hidden="true"></i><strong data-comparison-share="similar"></strong><span>Same range</span></div>
+                            <div><i class="comparison-swatch-higher" aria-hidden="true"></i><strong data-comparison-share="higher"></strong><span>More days</span></div>
+                        </div>
+                    </div>
+                    <figure class="comparison-figure">
+                        <figcaption><span data-comparison-distribution-title>Distribution of example homes</span><span class="comparison-chart-key"><i aria-hidden="true"></i>Example location</span></figcaption>
+                        <div class="comparison-chart-layout"><div class="comparison-y-axis" aria-hidden="true"><span data-comparison-y-max></span><span>0%</span></div><div class="comparison-chart" data-comparison-chart role="img"></div></div>
+                        <div class="comparison-axis"><span data-comparison-min></span><span>Days per year</span><span data-comparison-max></span></div>
+                        <div class="comparison-chart-caption" data-comparison-caption></div>
+                    </figure>
+                </div>
+                <p class="comparison-method">Nearby homes may share the same regional climate estimate. A comparison describes relative exposure, not the chance of damage or overall property safety.</p>
             </div>
             <noscript><p>Enable JavaScript to explore the example comparison.</p></noscript>
         </div>

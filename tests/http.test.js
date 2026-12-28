@@ -13,7 +13,7 @@ test('HTTP routes render home, sample report, errors and guard secret endpoint',
         const base = `http://127.0.0.1:${server.address().port}`;
         const home = await fetch(base); assert.equal(home.status, 200); const homeHtml = await home.text(); assert.match(homeHtml, /Your home\. Your climate\. Your future\./); assert.match(homeHtml, /<title>Climometer — Your home\. Your climate\. Your future\.<\/title>/); assert.match(homeHtml, /aria-label="Climometer home">climometer<\/a>/); assert.doesNotMatch(homeHtml, /class="sky-sample"/); assert.match(homeHtml, /href="\/climate-science"/); assert.match(homeHtml, /href="\/actions"/);
         const demo = await fetch(`${base}/data-overview?address=demo`); assert.equal(demo.status, 200); const html = await demo.text();
-        assert.match(html, /aria-label="Climometer home"/); assert.match(html, /Sample data only/); assert.match(html, /Illustrative example only/); assert.match(html, /Comparisons are being prepared/); assert.match(html, /2016–2045/); assert.match(html, /Fire weather days/); assert.match(html, /Model means/); assert.doesNotMatch(html, /2050 projection/); assert.doesNotMatch(html, /summary-legend-title|summary-rating-label/); assert.match(html, /aria-label="About the colour key"/); assert.match(html, /At least as big as the usual year-to-year variation/); assert.match(homeHtml, /<svg class="search-pin"/);
+        assert.match(html, /aria-label="Climometer home"/); assert.match(html, /Sample data only/); assert.match(html, /Illustrative example only/); assert.doesNotMatch(html, /Comparisons are being prepared/); assert.match(html, /2016–2045/); assert.match(html, /Fire weather days/); assert.match(html, /Model means/); assert.doesNotMatch(html, /2050 projection/); assert.doesNotMatch(html, /summary-legend-title|summary-rating-label/); assert.match(html, /aria-label="About the colour key"/); assert.match(html, /At least as big as the usual year-to-year variation/); assert.match(homeHtml, /<svg class="search-pin"/);
         assert.equal((await fetch(`${base}/data-overview`)).status, 400);
         const key = await fetch(`${base}/meilikey`); assert.equal(key.status, 410); assert.doesNotMatch(await key.text(), /fixture-key/);
         assert.equal((await fetch(`${base}/printEnv`)).status, 404);
@@ -66,6 +66,8 @@ test('national mode routes the exact address, horizon and pathway without NSW-on
         assert.equal(response.headers.get('cache-control'),'private, no-store');
         const html=await response.text();
         assert.match(html,/Explore regional climate projections/);
+        assert.match(html,/Comparisons are being prepared/);
+        assert.match(html,/Illustrative example only/);
         assert.match(html,/Annual rainfall/);
         assert.match(html,/id="mp-generate"/);
         assert.match(html,/2056–2085/);

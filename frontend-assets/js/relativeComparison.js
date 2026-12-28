@@ -23,34 +23,56 @@
             national:[25,22,16,11,8,6,4,3,2,1,1,1]
         }}
     };
-    const inTen = fraction => Math.round(fraction * 10);
+    // Separate fictional land-area weighting, for showing why these reference
+    // populations are not interchangeable. This weighting has no scientific use.
+    const exampleAreaWeights = [5,4,3,2,2,1,1,2,3,4,5,6];
+    const inTen = fraction => {
+        if (fraction === 0) return 'No';
+        if (fraction === 1) return 'All';
+        if (fraction < 0.1) return 'Fewer than 1 in 10';
+        if (fraction > 0.9) return 'Nearly 10 in 10';
+        return 'About ' + Math.round(fraction * 10) + ' in 10';
+    };
+    const share = fraction => fraction > 0 && fraction < .01 ? '<1%' : Math.round(fraction * 100) + '%';
     function initialise(panel) {
         const controls = panel.querySelector('[data-comparison-interactive]');
         const chart = panel.querySelector('[data-comparison-chart]');
         const select = panel.querySelector('[data-comparison-indicator]');
         const render = () => {
             const metric = synthetic[select.value];
-            const scope = panel.querySelector('input[name="comparison-scope"]:checked').value;
-            const counts = metric.counts[scope];
+            const selectedScope = panel.querySelector('input[name="comparison-scope"]:checked');
+            const scope = selectedScope.value;
+            const land = panel.querySelector('input[name="comparison-population"]:checked').value === 'land';
+            const counts = metric.counts[scope].map((count,i) => land ? count * exampleAreaWeights[i] : count);
             const total = counts.reduce((sum, count) => sum + count, 0);
-            const below = counts.slice(0, metric.bin).reduce((sum, count) => sum + count, 0);
-            const shared = counts[metric.bin];
+            const below = counts.slice(0, metric.bin).reduce((sum, count) => sum + count, 0) / total;
+            const similar = counts[metric.bin] / total;
+            const above = counts.slice(metric.bin + 1).reduce((sum, count) => sum + count, 0) / total;
             const lower = metric.bin * metric.width;
-            const upper = lower + metric.width;
-            const max = Math.max(...counts);
-            const group = panel.querySelector('input[name="comparison-scope"]:checked').nextElementSibling.textContent;
-            panel.querySelector('[data-comparison-reading]').textContent = 'About ' + inTen(below / total) + ' in 10 example homes have fewer ' + metric.label + ' than this range.';
-            panel.querySelector('[data-comparison-ties]').textContent = 'About ' + inTen(shared / total) + ' in 10 are in the same range (' + lower + '–' + (upper - 1) + ' days a year).';
+            const upper = lower + metric.width - 1;
+            const scale = Math.max(.1, Math.ceil(Math.max(...counts) / total * 10) / 10);
+            const group = selectedScope.nextElementSibling.textContent;
+            const population = land ? 'example land area' : 'example homes';
+            panel.querySelector('[data-comparison-population-note]').textContent = land ? 'Each area of land is weighted by its size, not how many homes are there.' : 'Each example home is counted once, including homes with the same climate estimate.';
+            panel.querySelector('[data-comparison-context]').textContent = group + ' · ' + (land ? 'Land area' : 'Homes');
+            panel.querySelector('[data-comparison-reading]').textContent = land ? 'About ' + share(below) + ' of the example land area has fewer ' + metric.label + ' than this range.' : inTen(below) + ' example homes have fewer ' + metric.label + ' than this range.';
+            panel.querySelector('[data-comparison-ties]').textContent = land ? 'About ' + share(similar) + ' of the example land area is in the same range (' + lower + '–' + upper + ' days a year).' : inTen(similar) + ' example homes are in the same range (' + lower + '–' + upper + ' days a year).';
+            for (const [key, fraction] of [['lower', below], ['similar', similar], ['higher', above]]) {
+                panel.querySelector(`[data-comparison-share="${key}"]`).textContent = share(fraction);
+                panel.querySelector(`[data-comparison-segment="${key}"]`).style.flexGrow = String(fraction);
+            }
+            panel.querySelector('[data-comparison-y-max]').textContent = share(scale);
             panel.querySelector('[data-comparison-min]').textContent = '0';
             panel.querySelector('[data-comparison-max]').textContent = String(counts.length * metric.width);
-            panel.querySelector('[data-comparison-caption]').textContent = 'Example comparison: ' + group + ' · ' + lower + '–' + (upper - 1) + ' ' + metric.label + ' per year.';
-            chart.setAttribute('aria-label', 'Illustrative distribution, ' + group + '. Example home in the ' + lower + ' to ' + (upper - 1) + ' days per year range. ' + counts.map((count,i) => (i * metric.width) + ' to ' + ((i+1)*metric.width-1) + ' days: ' + count + ' example homes').join('; '));
+            panel.querySelector('[data-comparison-distribution-title]').textContent = 'Distribution of ' + population;
+            panel.querySelector('[data-comparison-caption]').textContent = 'Example location: ' + lower + '–' + upper + ' ' + metric.label + ' per year.';
+            chart.setAttribute('aria-label', 'Illustrative distribution of ' + population + ', ' + group + '. Example location in the ' + lower + ' to ' + upper + ' days per year range. ' + counts.map((count,i) => (i * metric.width) + ' to ' + ((i+1)*metric.width-1) + ' days: ' + share(count/total)).join('; '));
             chart.replaceChildren(...counts.map((count,i) => {
                 const bar = document.createElement('div');
                 bar.className = 'comparison-bar' + (i === metric.bin ? ' comparison-bar-selected' : '');
-                bar.style.setProperty('--bar-height', (100 * count / max) + '%');
+                bar.style.setProperty('--bar-height', (100 * count / total / scale) + '%');
                 bar.setAttribute('aria-hidden', 'true');
-                bar.title = (i * metric.width) + '–' + ((i+1)*metric.width-1) + ' days: ' + count + ' example homes';
+                bar.title = (i * metric.width) + '–' + ((i+1)*metric.width-1) + ' days: ' + share(count/total) + ' of ' + population;
                 return bar;
             }));
         };

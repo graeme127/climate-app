@@ -318,6 +318,15 @@ test('comparison preview changes geography and indicator without claiming a prop
     await panel.getByLabel('Climate indicator').selectOption('rain');
     await expect(panel.locator('[data-comparison-reading]')).toContainText('heavy rain days');
     await expect(panel.locator('[data-comparison-chart] .comparison-bar')).toHaveCount(12);
+    const homesReading=await panel.locator('[data-comparison-reading]').innerText();
+    await panel.getByRole('radio',{name:'Land area',exact:true}).check();
+    await expect(panel.locator('[data-comparison-reading]')).toContainText('example land area');
+    await expect(panel.locator('[data-comparison-distribution-title]')).toHaveText('Distribution of example land area');
+    await expect(panel.locator('[data-comparison-population-note]')).toContainText('weighted by its size');
+    expect(await panel.locator('[data-comparison-reading]').innerText()).not.toBe(homesReading);
+    await expect(panel.locator('[data-comparison-share]')).toHaveCount(3);
+    await panel.getByRole('radio',{name:'Homes',exact:true}).check();
+    await expect(panel.locator('[data-comparison-reading]')).toHaveText(homesReading);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBeTruthy();
     await panel.screenshot({path:testInfo.outputPath('comparison-preview.png')});
 });
@@ -346,4 +355,23 @@ test('home search switches between address and coordinates and submits privately
     await page.getByRole('button',{name:'Explore my climate'}).click();
     await expect(page.getByRole('heading',{name:'Coordinate test report'})).toBeVisible();
     expect(new URL(page.url()).search).toBe('');
+});
+
+
+test('report navigation follows visible sections and keeps local hazards ahead of comparisons', async ({page})=>{
+    await page.goto('/data-overview?address=demo');
+    const nav=page.getByRole('navigation',{name:'Report sections'});
+    await expect(nav.getByRole('link',{name:'Summary'})).toHaveAttribute('aria-current','location');
+    for(const link of await nav.getByRole('link').all()) {
+        const href=await link.getAttribute('href');
+        await expect(page.locator(href)).toHaveCount(1);
+    }
+    const ordering=await page.evaluate(()=>({hazard:document.querySelector('#hazard-screening')?.offsetTop,planning:document.querySelector('#local-planning')?.offsetTop,compare:document.querySelector('#comparison').offsetTop}));
+    expect(ordering.hazard??ordering.planning).toBeLessThan(ordering.compare);
+    await nav.getByRole('link',{name:'Compare',exact:true}).click();
+    await expect(nav.getByRole('link',{name:'Compare',exact:true})).toHaveAttribute('aria-current','location');
+    await expect.poll(async()=>page.evaluate(()=>document.querySelector('#comparison').getBoundingClientRect().top >= document.querySelector('[data-report-navigation]').getBoundingClientRect().bottom-1)).toBeTruthy();
+    await nav.getByRole('link',{name:'Summary'}).click();
+    await expect(nav.getByRole('link',{name:'Summary'})).toHaveAttribute('aria-current','location');
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBeTruthy();
 });

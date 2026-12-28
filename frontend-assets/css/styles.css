@@ -509,3 +509,50 @@ header{background:#fff}
 .regional-period-options .coordinate-period-form button[aria-current=true]{border-color:#abcabe;background:white;box-shadow:0 2px 5px #123d3510;color:var(--ink)}
 .regional-period-options .coordinate-period-form button small{font-size:.72rem;font-weight:500}
 @media(max-width:720px){.regional-period-options .coordinate-period-form button{padding:9px 4px}.sky-search-switch button{font-size:.81rem}}
+
+/* Report experience: keep section navigation available without competing with the data. */
+.report-main{--report-nav-height:60px}
+.report-jump{position:sticky;top:0;z-index:7;align-items:center;gap:5px 8px;padding:8px;border:1px solid #dce5ed;border-radius:12px;margin:12px 0 20px;background:#fff;box-shadow:0 4px 14px #173d610a}
+.report-jump a{display:block;padding:9px 12px;border-radius:7px;font-size:.85rem;line-height:1.25;white-space:nowrap;color:#506579}
+.report-jump a:hover{background:#f1f5f9;text-decoration:none;color:#173d61}
+.report-jump a[aria-current=location]{color:#154d77;background:#e5f0f8;font-weight:700}
+.report-main :is(#summary,#comparison,#hazard-screening,#nsw-projections,#regional-outlook,#local-policy,#local-planning,#methodology,#planning-context,#colour-method,#location-section){scroll-margin-top:calc(var(--report-nav-height) + 16px)}
+.regional-planning{margin:18px 0 22px;background:#fff;border:1px solid #dce5ed;border-radius:14px;padding:21px 24px}
+.comparison-status{align-items:center;margin:14px 0 4px;background:#f4f7fa;padding:12px 14px}
+.comparison-status-dot{margin-top:0}
+.comparison-controls{align-items:flex-start;gap:15px 20px}
+.comparison-scopes{flex:1 1 440px}
+.comparison-population{border:0;padding:0;margin:0;min-width:0;flex:1 1 100%}
+.comparison-population legend{font-size:.86rem;font-weight:620;color:#3c5368}
+.comparison-population p{font-size:.79rem;margin:8px 0 0;line-height:1.5;color:#526a7e}
+.comparison-results-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px;align-items:stretch;margin-top:22px}
+.comparison-reading-card{min-width:0;background:#f1f6fa;border-radius:12px;padding:clamp(16px,2.2vw,24px);display:flex;flex-direction:column;justify-content:center}
+.comparison-context{font-size:.8rem;font-weight:650;color:#516b82}
+.comparison-interpretation{margin:10px 0 20px}
+.comparison-interpretation strong{font-size:clamp(1.2rem,2.4vw,1.62rem)}
+.comparison-split{display:flex;overflow:hidden;height:14px;border-radius:4px;background:#e1e9f1}
+.comparison-split span{flex-basis:0;min-width:0}
+.comparison-split [data-comparison-segment=lower],.comparison-swatch-lower{background:#a9c4da}
+.comparison-split [data-comparison-segment=similar],.comparison-swatch-similar{background:#195684}
+.comparison-split [data-comparison-segment=higher],.comparison-swatch-higher{background:#d5e0eb}
+.comparison-split-key{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.comparison-split-key>div{display:grid;grid-template-columns:9px 1fr;align-items:center;gap:3px 5px;color:#34516b;font-size:.75rem;line-height:1.25}
+.comparison-split-key i{width:9px;height:9px;border-radius:2px}
+.comparison-split-key strong{font-size:1rem;font-variant-numeric:tabular-nums;font-weight:680}
+.comparison-split-key span{grid-column:1/-1;color:#526a7e}
+.comparison-figure{display:flex;flex-direction:column;justify-content:center;min-width:0}
+.comparison-chart-layout{display:grid;grid-template-columns:35px minmax(0,1fr);gap:6px;align-items:stretch}
+.comparison-y-axis{display:flex;flex-direction:column;justify-content:space-between;text-align:right;font-size:.72rem;color:#526a7e;font-variant-numeric:tabular-nums}
+.comparison-chart{height:145px;background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),#e4ebf2 calc(25% - 1px),#e4ebf2 25%)}
+.comparison-axis{margin-left:41px}
+.comparison-chart-caption{font-size:.82rem;margin:12px 0 0}
+@media(max-width:850px){.report-jump{gap:4px 5px}.report-jump a{padding:8px 10px;font-size:.8rem}.comparison-results-grid{grid-template-columns:1fr;gap:10px}.comparison-reading-card{padding:18px}.comparison-chart{height:130px}}
+@media(max-width:560px){.report-jump{margin:8px 0 15px;padding:6px;gap:2px 3px;border-radius:9px}.report-jump a{font-size:.75rem;padding:8px}.regional-planning{padding:17px 14px}.comparison-controls{gap:12px}.comparison-scopes,.comparison-indicator{flex:1 1 100%}.comparison-reading-card{padding:14px}.comparison-chart{height:116px}.comparison-chart-layout{grid-template-columns:30px minmax(0,1fr);gap:4px}.comparison-axis{margin-left:34px}.comparison-split-key strong{font-size:.94rem}}
+@media print{.report-jump{display:none!important}.comparison-results-grid{display:none}.report-main :is(#summary,#comparison,#hazard-screening,#nsw-projections,#regional-outlook,#local-policy,#local-planning,#methodology){scroll-margin-top:0}}
+/* Keep the example controls compact so the result is visible sooner. */
+.comparison-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:12px 24px}
+.comparison-scopes{grid-column:1/-1}
+.comparison-indicator{max-width:none}
+.comparison-population p{margin-top:6px}
+@media(min-width:1100px){.comparison-controls{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) minmax(0,1fr);gap:16px}.comparison-scopes{grid-column:auto}}
+@media(max-width:560px){.comparison-controls{grid-template-columns:1fr;gap:12px}.comparison-scopes .comparison-options{gap:4px}.comparison-scopes .comparison-options span{padding:9px 6px;font-size:.75rem}.comparison-disclaimer{margin-bottom:14px}}
