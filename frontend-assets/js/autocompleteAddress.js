@@ -30,7 +30,7 @@ function autocompleteAddress(id) {
     input.addEventListener('input', () => {
         hidden.value = ''; submit.disabled = true; close(); results = []; clearTimeout(timer); controller?.abort();
         const query = input.value.trim(); const current = ++generation;
-        if (query.length < 3) { status.textContent = 'Enter at least three characters.'; return; }
+        if (query.length < 3) { status.textContent = query.length ? 'Enter at least three characters.' : ''; return; }
         status.textContent = 'Searching for addresses…';
         timer = setTimeout(async () => {
             controller = new AbortController();
@@ -59,4 +59,33 @@ function autocompleteAddress(id) {
         submit.disabled = true; submit.textContent = 'Preparing report…';
     });
     window.addEventListener('pageshow', () => { submit.disabled = !hidden.value; submit.textContent = 'Explore my climate'; });
+}
+
+function initSearchMode() {
+    const address=document.getElementById('address-form'), coordinates=document.getElementById('coordinate-form');
+    const controls=document.getElementById('search-mode-controls'), toggle=document.getElementById('search-mode-toggle');
+    if(!address||!coordinates||!controls||!toggle)return;
+    const input=document.getElementById('coordinate-search');
+    const addressInput=document.getElementById('address-search');
+    toggle.addEventListener('click',()=>{
+        const useCoordinates=coordinates.hidden;
+        address.hidden=useCoordinates; coordinates.hidden=!useCoordinates;
+        toggle.textContent=useCoordinates?'Enter a street address instead':'Enter coordinates instead';
+        (useCoordinates?input:addressInput).focus();
+    });
+    const status=document.getElementById('coordinate-status');
+    input.addEventListener('input',()=>{status.textContent='';input.removeAttribute('aria-invalid');});
+    coordinates.addEventListener('submit',event=>{
+        const match=input.value.trim().match(/^([+-]?(?:\d{1,3}(?:\.\d{1,15})?|\.\d{1,15}))(?:\s*,\s*|\s+)([+-]?(?:\d{1,3}(?:\.\d{1,15})?|\.\d{1,15}))$/);
+        if(!match || Math.abs(Number(match[1]))>90 || Math.abs(Number(match[2]))>180){
+            event.preventDefault();status.textContent='Enter latitude, then longitude, for example -33.8688, 151.2093.';input.setAttribute('aria-invalid','true');input.focus();return;
+        }
+        document.getElementById('get-coordinates').disabled=true;
+        document.getElementById('get-coordinates').textContent='Preparing report…';
+    });
+    window.addEventListener('pageshow',()=>{
+        document.getElementById('get-coordinates').disabled=false;
+        document.getElementById('get-coordinates').textContent='Explore my climate';
+    });
+    controls.hidden=false;
 }

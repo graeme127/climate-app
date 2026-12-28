@@ -49,7 +49,7 @@ export function createApp({ climateClient, placeClient } = {}) {
         const status = Number.isInteger(error.status) && error.status >= 400 && error.status <= 599 ? error.status : 500;
         // Do not log API credentials, full environment or residential addresses.
         if (status >= 500) console.error(`Request failed (${status}): ${error.name}`);
-        res.status(status).render('error', { title: status === 404 ? 'Address not found' : status >= 500 ? 'Something is unavailable' : 'Check your address', message: status === 500 ? 'We could not complete your request. Please try again.' : error.message });
+        res.status(status).render('error', { title: status === 404 ? 'Address not found' : status >= 500 ? 'Something is unavailable' : 'Check your search', message: status === 500 ? 'We could not complete your request. Please try again.' : error.message });
     });
     return app;
 }

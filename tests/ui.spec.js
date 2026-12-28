@@ -5,7 +5,7 @@ test('homepage and sample report are responsive', async ({ page }, testInfo) => 
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Your home. Your climate. Your future.');
     await expect(page.getByRole('link', { name: 'Climometer home' })).toHaveText('climometer');
     await expect(page.getByRole('button', { name: 'Explore my climate' })).toBeDisabled();
-    const pin = page.locator('svg.search-pin');
+    const pin = page.locator('#address-form svg.search-pin');
     await expect(pin).toBeVisible();
     await expect(pin).toHaveAttribute('aria-hidden','true');
     const pinBox = await pin.boundingBox();
@@ -320,4 +320,30 @@ test('comparison preview changes geography and indicator without claiming a prop
     await expect(panel.locator('[data-comparison-chart] .comparison-bar')).toHaveCount(12);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBeTruthy();
     await panel.screenshot({path:testInfo.outputPath('comparison-preview.png')});
+});
+
+
+test('home search switches between address and coordinates and submits privately', async ({page})=>{
+    await page.goto('/');
+    await expect(page.getByText('Choose an address from the suggested results.')).toHaveCount(0);
+    await page.getByRole('button',{name:'Enter coordinates instead'}).click();
+    const input=page.getByLabel('Enter coordinates in Australia (latitude, longitude)');
+    await expect(input).toBeVisible();
+    await expect(input).toBeFocused();
+    await expect(page.locator('#address-search')).toBeHidden();
+    await input.fill('invalid');
+    await page.getByRole('button',{name:'Explore my climate'}).click();
+    await expect(page.locator('#coordinate-status')).toContainText('Enter latitude, then longitude');
+    await page.getByRole('button',{name:'Enter a street address instead'}).click();
+    await expect(page.locator('#address-search')).toBeFocused();
+    await page.getByRole('button',{name:'Enter coordinates instead'}).click();
+    await input.fill('-33.8688, 151.2093');
+    await page.route('**/data-overview',route=>{
+        expect(route.request().method()).toBe('POST');
+        expect(new URLSearchParams(route.request().postData()).get('coordinates')).toBe('-33.8688, 151.2093');
+        return route.fulfill({contentType:'text/html',body:'<h1>Coordinate test report</h1>'});
+    });
+    await page.getByRole('button',{name:'Explore my climate'}).click();
+    await expect(page.getByRole('heading',{name:'Coordinate test report'})).toBeVisible();
+    expect(new URL(page.url()).search).toBe('');
 });

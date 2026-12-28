@@ -107,3 +107,34 @@ test('regional place preview is separately labelled and never exposes property o
         assert.equal((await fetch(base+'/data-overview?place=VIC_102000')).status,400);
     }finally{for(const [key,val] of Object.entries(previous)){if(val===undefined)delete process.env[key];else process.env[key]=val;}await new Promise(resolve=>server.close(resolve));}
 });
+
+
+test('coordinate reports accept decimal locations without identifying a property', {skip: !appModule && !process.env.CI ? 'Application dependencies not installed' : false}, async()=>{
+    const {nationalClimateFixture}=await import('./national-fixture.js');
+    const previous=process.env.USETESTDATA;
+    process.env.USETESTDATA='false';
+    const server=appModule.createApp({climateClient:nationalClimateFixture}).listen(0,'127.0.0.1');
+    try{
+        await new Promise((resolve,reject)=>{server.once('listening',resolve);server.once('error',reject);});
+        const base='http://127.0.0.1:'+server.address().port;
+        const home=await (await fetch(base)).text();
+        assert.match(home,/Enter coordinates instead/);
+        assert.doesNotMatch(home,/Choose an address from the suggested results/);
+        const post=(params,path='/data-overview')=>fetch(base+path,{method:'POST',body:new URLSearchParams(params)});
+        const response=await post({coordinates:'-33.8688, 151.2093',horizon:'late',scenario:'rcp85'});
+        assert.equal(response.status,200);assert.equal(response.headers.get('cache-control'),'private, no-store');
+        const html=await response.text();
+        assert.match(html,/Coordinate-based climate report/);
+        assert.match(html,/Selected location/);
+        assert.match(html,/33.8688°S, 151.2093°E/);
+        assert.match(html,/id="location-map" data-lat="-33.8688" data-lon="151.2093"/);
+        assert.match(html,/2056–2085/);
+        assert.match(html,/id="btn-rcp85" value="rcp85" checked/);
+        assert.match(html,/name="coordinates" value="-33.8688, 151.2093"/);
+        assert.doesNotMatch(html,/id="(?:mp-generate|hazard-screening|nsw-projections|comparison)"|Property climate report/);
+        for(const coordinates of ['-60,151','151,-33','invalid','-33,151 extra']) assert.equal((await post({coordinates})).status,400);
+        assert.equal((await post({coordinates:'-33,151'},'/data-overview?address=demo')).status,400);
+        assert.equal((await post([['coordinates','-33,151'],['coordinates','-34,151']])).status,400);
+        assert.equal((await post({coordinates:'-33,151',address:'demo'})).status,400);
+    }finally{if(previous===undefined)delete process.env.USETESTDATA;else process.env.USETESTDATA=previous;await new Promise(resolve=>server.close(resolve));}
+});

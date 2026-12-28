@@ -26,10 +26,24 @@
                 <input type="hidden" id="address_id" name="address">
                 <button class="button-primary" id="get-address" type="submit" disabled>Explore my climate</button>
             </div>
-            <p class="search-status" id="address-status" role="status" aria-live="polite"><% if (localPreview) { %>Design preview only. <a href="https://climometer.com.au/">Search a real address on the live site.</a><% } else { %><%= demoMode ? 'Live address search is disabled in demo mode.' : 'Choose an address from the suggested results.' %><% } %></p>
+            <p class="search-status" id="address-status" role="status" aria-live="polite"><% if (localPreview) { %>Design preview only. <a href="https://climometer.com.au/">Search a real address on the live site.</a><% } else { %><%= demoMode ? 'Live address search is disabled in demo mode.' : '' %><% } %></p>
             <% if(typeof placesMode!=='undefined' && placesMode && !localPreview){ %><a class="sky-region-link" href="/places">Outside NSW? Explore by town or suburb →</a><% } %>
             <noscript><p>Address search requires JavaScript. Enable JavaScript to find your home.</p></noscript>
         </form>
+        <% if (!demoMode && !localPreview) { %>
+        <form class="address-form sky-search" action="/data-overview" method="post" id="coordinate-form" hidden>
+            <label for="coordinate-search">Enter coordinates in Australia (latitude, longitude)</label>
+            <div class="search-row">
+                <div class="search-input-wrap">
+                    <svg class="search-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg>
+                    <input type="text" id="coordinate-search" name="coordinates" placeholder="-33.8688, 151.2093" autocomplete="off" spellcheck="false" maxlength="100" required aria-describedby="coordinate-status">
+                </div>
+                <button class="button-primary" id="get-coordinates" type="submit">Explore my climate</button>
+            </div>
+            <p class="search-status" id="coordinate-status" role="status" aria-live="polite"></p>
+        </form>
+        <div class="sky-search-switch" id="search-mode-controls" hidden><button type="button" id="search-mode-toggle" aria-controls="address-form coordinate-form">Enter coordinates instead</button></div>
+        <% } %>
     </section>
     <section class="sky-features" aria-label="What you’ll learn">
         <article class="sky-feature"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 23 24 6l20 17M9 21v20h30V21M20 41V29h8v12"/><path d="M30 10V5h7v11"/></svg><h2>Understand</h2><p>Explore how heat, rainfall and local hazards could affect your home.</p></article>
@@ -40,5 +54,5 @@
     <p class="sky-coverage"><strong><%= nationalMode ? 'Australian addresses' : 'NSW street-address reports' %></strong><span aria-hidden="true"> · </span>Regional climate information, not a property assessment.</p>
 </main>
 <footer class="sky-footer"><nav aria-label="Footer"><a href="/about">About</a><a href="/climate-science">The science</a><a href="/actions">What can I do?</a></nav></footer>
-<script>autocompleteAddress('address-search');</script>
+<script>autocompleteAddress('address-search'); initSearchMode();</script>
 </body></html>

@@ -497,3 +497,15 @@ header{background:#fff}
 @media(prefers-reduced-motion:reduce){.comparison-bar{transition:none}}
 @media print{.comparison-preview{display:none}.relative-comparison{break-inside:avoid;box-shadow:none}}
 .mp-letter #mp-subject{display:block;width:100%;padding:10px 12px;border:1px solid #cddae5;border-radius:7px;background:#fff;color:#234663;font:inherit;margin:5px 0 15px}
+
+/* Alternate coordinate search shares the existing address search layout. */
+.sky-home .sky-search[hidden],.sky-search-switch[hidden]{display:none}
+.sky-home .search-status:empty{margin:0;min-height:0}
+.sky-search-switch{max-width:720px;margin:9px auto 0;text-align:left}
+.sky-search-switch button{border:0;background:none;color:#fff;padding:5px 0;font:inherit;font-size:.86rem;font-weight:550;text-shadow:0 1px 4px #164e7e;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.sky-search-switch button:hover{color:#e5f2ff}.sky-search-switch button:focus-visible{outline:2px solid white;outline-offset:4px;border-radius:2px}
+.regional-period-options .coordinate-period-form{display:contents}
+.regional-period-options .coordinate-period-form button{display:grid;text-align:center;gap:4px;padding:8px 10px;border:1px solid transparent;border-radius:8px;color:var(--muted);font:inherit;font-size:.84rem;white-space:nowrap;line-height:1.25;background:transparent;cursor:pointer}
+.regional-period-options .coordinate-period-form button[aria-current=true]{border-color:#abcabe;background:white;box-shadow:0 2px 5px #123d3510;color:var(--ink)}
+.regional-period-options .coordinate-period-form button small{font-size:.72rem;font-weight:500}
+@media(max-width:720px){.regional-period-options .coordinate-period-form button{padding:9px 4px}.sky-search-switch button{font-size:.81rem}}

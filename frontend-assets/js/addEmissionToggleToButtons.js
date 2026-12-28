@@ -20,6 +20,7 @@ function addEmissionToggleToButtons() {
         closeKeys();
         const scenario = control.querySelector('input:checked')?.value || 'rcp45';
         document.querySelectorAll('[data-period-link]').forEach(link => { const url = new URL(link.href); url.searchParams.set('scenario', scenario); link.href = url.href; });
+        document.querySelectorAll('[data-period-scenario]').forEach(input=>{input.value=scenario;});
         document.querySelectorAll('[data-scenario]').forEach(element => { element.hidden = element.dataset.scenario !== scenario; });
     };
     control.addEventListener('change', update);
