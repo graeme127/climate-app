@@ -62,6 +62,7 @@ with ExitStack() as stack:
     a,b,c=[stack.enter_context(xr.open_dataset(v+'.nc',cache=False))[v] for v in ('tasmin','tasmax','pr')]
     # Read each NetCDF array once; avoid decompressing all daily map chunks
     # for every independently checked point. Memory is bounded as in the worker.
+    tasmin_units, tasmax_units = a.units, b.units
     expected=3*a.size*4
     assert expected<=6*1024**3
     data_arrays=tuple(np.asarray(d.transpose('time','lat','lon').values,dtype='float32') for d in (a,b,c))
@@ -81,9 +82,9 @@ with ExitStack() as stack:
 ranks={}
 counts={}
 for k in names:
-    a=data[k]; mask=np.isfinite(a); v=a[mask]; ordered=np.sort(v)
+    metric=data[k]; mask=np.isfinite(metric); v=metric[mask]; ordered=np.sort(v)
     counts[k]=int(len(v)); assert len(v)>100000
-    lo=np.full(a.shape,np.nan,dtype='float32'); hi=lo.copy()
+    lo=np.full(metric.shape,np.nan,dtype='float32'); hi=lo.copy()
     lo[mask]=np.searchsorted(ordered,v,'left')/len(v)
     hi[mask]=np.searchsorted(ordered,v,'right')/len(v)
     ranks[k+'_lower']=lo; ranks[k+'_upper']=hi
@@ -91,8 +92,8 @@ np.savez_compressed('grid-cell-percentile.npz',lat=out['lat'],lon=out['lon'],met
 # Report coverage reasons, not an inference that every valid cell is land.
 lo,hi,rain=data_arrays
 paired_missing=(~np.isfinite(lo)|~np.isfinite(hi)).any(axis=0)
-offset_a=-273.15 if a.units in ('K','kelvin') else 0.
-offset_b=-273.15 if b.units in ('K','kelvin') else 0.
+offset_a=-273.15 if tasmin_units in ('K','kelvin') else 0.
+offset_b=-273.15 if tasmax_units in ('K','kelvin') else 0.
 inconsistent=((lo+offset_a)>(hi+offset_b)).any(axis=0)
 rain_missing=(~np.isfinite(rain)|(rain<0)).any(axis=0)
 quality={'grid_cells':int(valid.size),'temperature_cells_with_missing_days':int(paired_missing.sum()),'temperature_cells_with_inconsistent_pairs':int(inconsistent.sum()),'rain_cells_with_missing_or_negative_days':int(rain_missing.sum()),'note':'No land-area or address mask applied; all valid model-grid cell percentiles are a provisional technical statistic.'}
